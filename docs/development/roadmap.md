@@ -233,6 +233,7 @@ Full details: [sprint-history.md](sprint-history.md#monolith-extraction--complet
 | B2 | High | RPi4 hardware boot test | Firmware blobs added, needs physical validation |
 | R2 | High | Update scripts/CI for zugot | 16 scripts/CI/config files still reference local `recipes/` paths |
 | E1 | Medium | ESP32 agent source repo | Recipe done, MQTT bridge done. Pending: source repo + firmware |
+[removed]
 
 Repo-specific backlog items tracked in their respective repos.
 
