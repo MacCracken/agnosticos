@@ -260,6 +260,29 @@ Five Cyrius-native tools covering the daily-driver shell experience — prompt, 
 |-------|-------------|---------------|
 | **darshini** | `eza`-equivalent — pretty file listing with colors, icons, git-status column, tree view, mime-type recognition. Sanskrit: दर्शिनी (*she who shows/displays*). Sibling-not-competitor to `kriya`'s minimal `ls` — different aesthetic goals, both ship. Consumes `darshana` (TTY/ANSI primitives) as rendering substrate. | end-user shells; chakshu (potentially, for monitor-style file panes) |
 
+### Network-tools family (proposed 2026-05-20)
+
+Network observability tools — `ping`/`traceroute`/`dig`/`curl` territory. Each lives as a standalone repo (NOT in `kriya`; kriya is coreutils-strict, ping etc. are iputils/inetutils-family across every distro). Sanskrit/Hindi-named substrate library, English-wordplay-named user-facing tools, per `feedback_naming_lanes`. First tool drives the library; second consumer triggers the extraction per the `mihi → iam/chakshu` pattern.
+
+| Crate | Description | Key Consumers |
+|-------|-------------|---------------|
+| **yo** | `ping`-equivalent — *Yodel-Out*. ICMP echo request across the network valley, awaiting return-call. Man-page conceit: *"Like a yodel across an Alpine valley, yo sends a small call into the network and waits for the return. The time between the call and the answer is the measure of the path between you and the host."* English-wordplay/trickster lane (cmdrs / bnrmr / iam / hapi). Iron LAN support gated on r8169 / Intel NIC driver (was 1.31.x = networking, displaced by storage). QEMU + localhost works as soon as kernel ICMP egress lands. | end-user shells; future net-diagnostics scripts |
+| **whirl** | `curl + wget` unified — HTTP / HTTPS / file transfer in one verb. Man-page conceit: *"The packet whirls out; the response whirls back. Merges the historical curl + wget split; one verb for one fundamental network operation."* Smart-default behavior: auto-detect download-to-file (binary) vs print-to-stdout (text), follow redirects, recursive fetch (`-r`, the wget side), POST (`-d`), arbitrary methods (`-X`). One tool, combined feature set, no curl-vs-wget mental tax. English-wordplay lane. | end-user shells; download scripts; ark/zugot fetch paths long-term |
+[removed]
+| **taar** | Network-probe substrate library — ICMP send/recv, socket primitives, DNS resolution, raw packet construction, HTTP client primitives, TLS handshake hooks. Hindi/Sanskrit तार (*wire/string/connection*). With **three** named consumers in the same brainstorm window (yo / dig / whirl), there is no "extract on second consumer" gate to wait on — `taar` is a real lib from network-tools cycle open, scoped to ICMP + sockets + DNS + TCP + TLS + HTTP-client from the start. Its surface area maps to the union of the three tools' needs. | yo, dig, whirl (all three); future yodel-trail / etc. |
+
+### Archive-and-storage-tools family (proposed 2026-05-20, mid-1.31.x storage arc)
+
+User-facing CLI for archive / compressed-file handling. Substrate is the already-shipped `sankoch` stdlib (LZ4 / DEFLATE / zlib / gzip), so this is the "shell usage" of that lib — same producer/consumer shape as the terminal-aesthetics tools-over-`darshana`, or `iam`-over-`mihi`. Sanskrit naming for the tools fits because the artifacts carry rich double-meanings (vehicle / mount → archive carrier).
+
+| Crate | Description | Key Consumers |
+|-------|-------------|---------------|
+| **vahana** | `tar`-replacement and one-verb archive tool — Sanskrit वाहन (*vehicle / mount / conveyance*). Triple-layer reading: mechanical (carries files), mythological (every deity's vahana is their mount — Garuda for Vishnu, Nandi for Shiva), and language-internal (the verb of carrying across formats). Surface: produces / extracts `tar` (POSIX ustar / GNU / pax) **plus** `zip` / `cpio` / `ar` (Debian) / `7z` / single-stream `.gz` / `.xz` / `.zst` / `.lz4`. One CLI verb for one fundamental operation (pack, unpack, list, append), with format auto-detected on extract and chosen by extension or flag on pack. Same shape-of-thinking as `whirl` (one verb collapsing curl+wget) — collapse the tar/zip/cpio/7z UI tax into a unified surface. Compression layer delegates entirely to `sankoch`; archive-container layout is vahana's responsibility. **Binary name (undecided 2026-05-20):** candidates `vhn` (vowel-dropped, matches the `cmdrs` / `bnrmr` compression pattern) and `vah` (front-syllable, mirrors how `darshini` reads vs full `vahana`). User to decide at scaffold time. | end-user shells; `ark` / `zugot` (package fetch + unpack paths); long-term any subsystem that writes/reads archives |
+
+> **Why this matters for AGNOS specifically.** `tar` is the lingua franca of Unix software distribution — every source release, every Docker layer, every CI artifact, every Debian/RPM payload travels in some `.tar.*` shape. AGNOS shipping its own native archiver is *necessary*, not optional, the moment package distribution becomes real. The collapse-many-formats-into-one-verb framing is the AGNOS-side ergonomics win, not the gating concern.
+
+> **AGNOS-native compression composition channel.** Once `vahana` is the shell-level archive surface and `sankoch` is the codec substrate, the pair becomes the natural channel for AGNOS-native compression formats: compose new compression schemes from sankoch's primitives (or new primitives added to sankoch), distribute the resulting algorithm through vahana. Same idiom as `cyrius.cyml` (AGNOS's own manifest format alongside existing ones) — interop with the world's formats *and* ship AGNOS's own where divergence has a reason. Not a v1 deliverable; the design space the v1 architecture has to leave room for.
+
 ---
 
 ## Extraction Guidelines
