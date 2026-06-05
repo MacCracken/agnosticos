@@ -185,6 +185,13 @@ Self-hosting (items 4–7) is explicitly post-MVP — see [Public-Beta path](#pu
 - [ ] Add philosophy page
 - **Blocked on**: Cyrius maturity + core rewrites stabilized
 
+**1.41.x userland-agnsh on iron — burn-pending (PMM fix)**
+The 1.41.x shell-separation arc moved the interactive shell to userland `/bin/agnsh` (ring 3); the native in-kernel shell is now a recovery REPL. The `14112` burn surfaced a kernel PMM cross-class-fragmentation bug that `#PF`'d agnsh before its prompt; fixed at **agnos 1.41.12** (`pmm_alloc` top-down — QEMU 0 `#PF`/52 boots). Deploy is de-Linux'd + correct via `install-media.sh --update-all`.
+- [ ] **Iron-validate the PMM fix** — burn 1.41.12 kernel + agnsh 1.3.6 on archaemenid; confirm the `[ASSIST] >` prompt renders (was banner-freeze ~50% of boots). The validating burn.
+- [ ] **Deeper page-mapping fix** — top-down `pmm_alloc` likely *masks* the underlying supervisor-PDE / `proc_map_page`-under-per-process-CR3 defect rather than curing it (direct fixes failed validation). A proper page-table fix is owed. → [issue](issue/2026-06-04-agnsh-ring3-pf-pmm-fragmentation.md)
+- [ ] **Syscall-path RBP frame-smash** — rare (~1/52); user RBP not preserved across the kstack switch in `agnos/kernel/arch/x86_64/syscall_hw.cyr`. Separate bite.
+- [ ] **USB-HID keyboard input on iron** — the next blocker *after* the prompt renders: does a ring-3 keystroke register (`kbd_read_blocking` / xhci-HID feed). Separate arc; "prompt but no echo" is the milestone, NOT a regression.
+
 ### Engineering Backlog
 
 *Completed items archived in [sprint-history.md](sprint-history.md).*
@@ -195,6 +202,7 @@ Self-hosting (items 4–7) is explicitly post-MVP — see [Public-Beta path](#pu
 | B2 | High | RPi4 hardware boot test | Firmware blobs added, needs physical validation |
 | S1 | High | CVE-2026-31431 (Copy Fail) — host kernel cleanup + cross-repo audit | AF_ALG `algif_aead` + `splice()` LPE in mainline Linux 2017→. AGNOS-native kernel **structurally immune** (no socket/splice surface; verified against the syscall-table invariant — anchored on the absent socket/splice surface, not table size or patch level). Local repos clean: sigil, agnosys, phylax — no AF_ALG refs. **Do**: (a) host bootstrap defconfigs in `agnosticos/kernel/{6.6-lts,6.x-stable,7.0-devel,configs}` — pin `# CONFIG_CRYPTO_USER_API* is not set` (HASH/SKCIPHER/AEAD/RNG); (b) audit when cloned: kybernet, libro, kavach, shakti, aegis, t-ron, argonaut, ark, agnostik, bote, daimon, hoosh. Live tracking in [`state.md`](state.md#cve-2026-31431-copy-fail-cleanup--audit). |
 | R2 | High | Update scripts/CI for zugot | 16 scripts/CI/config files still reference local `recipes/` paths |
+| C1 | High | De-Linux the boot pipeline (sovereign initramfs / retire cpio) | Boot is now gnoboot → sovereign agnos kernel (no Linux), but GRUB/multiboot2/Linux-initramfs cruft lingers. **Done**: `install-media.sh` no longer ships/requires a Linux `initramfs.cpio.gz` — it purges any stale one off the ESP and ships sovereign `\boot\initramfs` only if present (boot proceeds without; gnoboot makes it optional, the kernel mounts agnos-fs off NVMe directly). **To retire**: (a) `scripts/src/install.cyr` — builds a Linux `cpio.gz` via the `cpio` tool "for the Linux kernel initramfs handler" (lines 3/136/225/323); delete, or rewrite to emit the sovereign INDR `\boot\initramfs` *only if* an initramfs is ever actually needed (likely not). (b) `scripts/test-uefi-qemu.sh` — GRUB `module2 /boot/initramfs.cpio.gz` harness, pre-gnoboot. (c) `scripts/build/initramfs.cpio.gz` — stale artifact, delete. (d) Sweep `scripts/` for other multiboot2/GRUB/cpio Linux-boot-era refs. Surfaced 2026-06-05 (install-media.sh build). |
 | E1 | Medium | ESP32 agent source repo | Recipe done, MQTT bridge done. Pending: source repo + firmware |
 [removed]
 
