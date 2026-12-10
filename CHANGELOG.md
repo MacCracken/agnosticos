@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — registry sweep: versions, the science-crate ports and selah (2026-12-10)
+
+A month since the last sweep. Every local repo's `VERSION` and `cyrius.cyml` was read (163 directories). The kernel head (agnos 1.57.19), the newest cyrius tag (6.7.18) and the desktop (aethersafha 0.18.2) have not moved since 2026-11-10, and there is still no iron burn after 1.57.1.
+
+- **Registries.** 57 Version cells synced: 48 in `applications/libs/README.md`, 6 in `applications/binaries.md`, 2 in `planning/shared-crates.md`, plus selah's move. Every row with a local clone now matches its repo; the rows with no local clone were not checked.
+  - **selah graduated:** 1.0.0 (2026-11-14) is its Cyrius port of the Rust crate 0.30.0, now at 1.0.2. Its row moved from shared-crates (pre-1.0 count 22 → 21) to libs Graphics & Rendering (9 → 10; total v1.0+ libraries 95 → 96).
+  - **Ports recorded in the libs Domain cells.** Cyrius 2.x libraries now: bijli, kimiya, pramana, pravash, rasayan and ushma (2026-11-12 → 11-18), then bodh, jantu, jivanu, mastishk, sangha, sharira and soorat (2026-12-03 → 12-05). The four rows that said "still Rust, port scheduled" or "port under way" (bijli, kimiya, pravash, ushma) are corrected. **bhava** shipped its final Rust release (2.1.0, 2026-12-04) and is porting toward 3.0.0.
+  - **drishti's AV1 arc closed at 0.8.11** (2026-12-07). AV1 took two minors, so the later arcs each moved one (H.264 0.9.x → freeze 0.13.x); the drishti row and the *Video Codec Projects* intro now say so.
+- **`development/state.md`.** The cyrius pin table is rewritten: 134 repos pin 6.7.18 (agnos and 133 others), every older 6.7 pin has caught up, and eight repos remain on 6.6.2 (agnova, bazaar, cyim-lsp, gpumm, mishran, prajna, shakti, takumi). The refresh line records that the kernel, cyrius and desktop heads did not move.
+- **`CLAUDE.md`.** The bhava row says **Porting** (it said Pending).
+- **`planning/software-port-path.md`.** Re-derived from local manifests; the GitHub org listing was **not** re-enumerated, so the 2026-11-10 total (223 repos) is carried forward and a repo created since is not counted.
+  - The Done list is 128 → **142**. The 14 additions are the ports above, each listed with its release date. bhava replaces kimiya as the port in progress.
+  - The Rust tiers lost the ported repos: pramana leaves Tier A, Tier B is down to bhava and vanaspati, Tier C lost bijli, pravash and ushma, and soorat (Tier D) and selah (Tier E) are gone. The six physical-science repos that now have local Rust clones (brahmanda, falak, hisab-mimamsa, jyotish, kana, tara) are marked `[L]`. The 2026-11-10 "scheduled next: bijli, pravash and ushma" note is replaced with the record that all three shipped; no next port is recorded.
+  - Counts: 142 Cyrius · 39 Rust (13 local, 26 GitHub-only) · 8 unported games · 34 other, plus bhava in progress — 224 in all, as before.
+- **`planning/README.md`.** The software-port-path ledger row and section carry the same counts and the landed wave.
+
 ### Changed — doc sweep: versions, ports and toolchain caught up (2026-11-10)
 
 The docs were six weeks behind (last refreshed 2026-09-28). Every local repo's `VERSION`, `cyrius.cyml` and `Cargo.toml` was read (149 directories), and the GitHub org listing (223 repos) was used for the repos with no local clone.
