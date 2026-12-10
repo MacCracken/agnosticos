@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — the science-stack port articles and the port method (2026-12-10)
+
+The sixteen Rust→Cyrius ports of 2026-11-08 → 12-05 (tanmatra, impetus, ushma, kimiya, pravash, bijli; pramana, rasayan, bodh, sangha, jantu, jivanu, mastishk, sharira; selah, soorat) had no article. Their plans, parity ledgers, ADRs, CHANGELOGs and Rust-vs-Cyrius benchmark docs were read in full (four parallel readers, every figure cited to a file and line), and every number and quotation used below was re-checked against its source before it was written.
+
+- **`docs/articles/port-ledger-volume-4.md` (new) — Port Ledger Volume 4: The Science Stack.** Open and accreting. One row per port (Rust spec, Cyrius release, golden rows, Rust-test ledger, public surface, Cyrius ÷ Rust speed), per-port entries, what the ports found in Rust and glibc, what they sent upstream, and audit instructions. **The ledger arc grew to six volumes** (operator decision, 2026-12-10): the compute wave takes Volume 4, the post-v6.x platform expansion moves to Volume 5, the full-ecosystem synthesis to Volume 6. Volumes 1 and 2 are frozen and keep their five-volume roadmap text; Volumes 3 and 4 record the change.
+  - Its "Where Rust Still Wins" section is the largest yet: on per-operation benchmarks the ports run a median of **4.38× (pravash) to 14× (jantu) slower** than Rust. The causes are the repos' own: correctly rounded transcendentals (a `pow` at about 140 ns against glibc's 12), a real call per measured operation where criterion inlines, and no cross-module inlining or vectorization yet.
+- **`docs/articles/rust-is-the-floor.md` (new) — Rust Is the Floor.** The method and how it was reached: Rust as scrap (April–June), Rust as the bar (June–October), Rust as the floor (November–December). Why correct rounding rather than glibc's bits, what that costs, and the general rule for any port off a language.
+- **`docs/development/planning/port-method.md` (new).** The working checklist: ten steps from the pre-port Rust audit release to retiring `rust-old/`, the files each port carries and the repos to copy them from, the rules the wave converged on, and the Cyrius 6.7.18 traps the ports recorded (each to be re-checked before relying on it). Linked from the planning index, the port-path ledger row and `software-port-path.md` §0.
+- **Existing articles, dated additions only:**
+  - `port-ledger-volume-3.md`: a 2026-12-10 note in *Receipts Pending* points at Volume 4 and the six-volume arc (its cross-architecture item moves to Volume 5); the Related footer links Volume 4.
+  - `the-price-of-porting-early.md`: a *Since This Was Written* section — the deferred compute wave shipped, still slower on micro-benchmarks, with the method it arrived with; the re-vendoring churn after kimiya 2.0.2; ganita 1.3.0's correctly rounded tier as the stdlib payoff.
+  - `cyrius-vs-rust-benchmarks.md`: a dated "compute ports" note leads *Since This Was Written*.
+- **`design-patterns.md`.** §3 (port-first sequencing) records that the first compute wave landed; a new *Patterns Yet to Add* stub, "The source is the floor, not the definition of correct".
+- **`doc-health.md`.** Tier 4 rows for the two new articles and the three updated ones (the merged memory-should-be-sovereign / price-of-porting-early row is split back into two).
+
 ### Changed — registry sweep: versions, the science-crate ports and selah (2026-12-10)
 
 A month since the last sweep. Every local repo's `VERSION` and `cyrius.cyml` was read (163 directories). The kernel head (agnos 1.57.19), the newest cyrius tag (6.7.18) and the desktop (aethersafha 0.18.2) have not moved since 2026-11-10, and there is still no iron burn after 1.57.1.
