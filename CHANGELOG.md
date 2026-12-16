@@ -44,12 +44,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Nothing changes in what it produces:** outputs and written files are byte-identical.
   - **Signed writes and verified loads are 2.6–3.8× faster** on sigil's SHA-512: GPT-2's
     `convert` 78.1 → 20.5 s.
+- **anukūlana 1.9.0, packed 4-bit `convert`:** Q4_0 and Q4_1 are kept packed on tula's
+  INT4 and UINT4, with F16 scales and Q4_1's minimums, as Q8_0 has been since 1.6.1.
+  - **About 6× smaller:** a Q4_0 GPT-2 converts to a 73.1 MB signed file instead of 497.8 MB.
+  - **Still exact:** every reload is bit-identical to the GGUF import, for GPT-2 and SmolLM2.
 - **Docs:**
   - `ml-ai-handoff.md`, `ml-landscape-review.md` and the `shared-crates.md` rows for rupantara,
-    attn11 and anukūlana are updated (anukūlana to 1.8.3), and akshara's rows in the handoff
+    attn11 and anukūlana are updated (anukūlana to 1.9.0), and akshara's rows in the handoff
     and `applications/libs/README.md` to 1.3.3.
   - The handoff's note on `path` overrides is corrected: since cyrius 6.7.6 a `path` is used only
     under `CYRIUS_LOCAL=1`, so a default local build compiles the declared tags.
+
+### Added — directions beyond the ML plan (2026-12-15)
+
+- **`ml-landscape-review.md` §8** maps six research directions around one thesis.
+  - **The thesis:** after tool use and agentic horizon length, the next lever is **reliability per
+    step** — cheap, trustworthy checking and recovery.
+  - **The operator's observation:** libraries such as hisab are knowledge in checked form, the
+    same move as an oracle.
+  - **The six:**
+    - learning from checkable rewards (tarka);
+    - signed, provenanced learning as memory (prajna, anukūlana, tula, libro);
+    - calibration from logit margins (hoosh, rupantara);
+    - compute spent where it is needed (tentib, speculative decoding);
+    - a bit-reproducible interpretability lab (attn11);
+    - the domain libraries exposed to agents as checked tools (daimon, bote).
+  - **Each names its home**, the §5 items it builds on, a first experiment and what it measures.
+    Nothing is scheduled.
+- **The review's doc-drift list moves to §9**, and its anukūlana INT4 item is marked fixed.
 
 ### Added — an ML/AI field review (2026-12-12)
 
