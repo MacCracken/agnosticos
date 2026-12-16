@@ -64,7 +64,9 @@ jobs:
 
       - name: Test
         working-directory: scripts
-        run: cyrius test tests/boot.tcyr
+        run: |
+          cyrius test tests/boot.tcyr
+          cyrius test tests/iso.tcyr
 
       - name: Stage release artifacts
         run: |

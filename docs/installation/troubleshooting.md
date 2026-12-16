@@ -205,7 +205,7 @@ Don't mix test runs across repos — each one pins its own toolchain and deps.
 - **Per-subsystem issues**: file against the specific repo (`MacCracken/<name>/issues`)
 - **Security issues**: see [/SECURITY.md](/SECURITY.md) for private disclosure
 - **Roadmap**: tracked in the project's development docs
-- **ISO Stage-4 cut** (the base→server blocker): the ISO work that closes the "is AGNOS installable?" gap — plan in [`iso-stage4-plan.md`](../development/iso-stage4-plan.md)
+- **ISO Stage-4 cut** (the base→server blocker): the ISO work that closes the "is AGNOS installable?" gap — plan in [`distribution.md`](../development/distribution.md)
 
 ---
 

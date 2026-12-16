@@ -1,0 +1,200 @@
+# iso_plan.cyr — what goes into the AGNOS image, and where (no side effects)
+#
+# The manifest, the media layout and the checks iso.cyr applies to what it is given. Kept apart from
+# iso.cyr so tests/iso.tcyr can exercise it without building anything. The rules come from
+# docs/development/distribution.md; change them there first.
+
+# --- media layout ------------------------------------------------------------------------------
+# The same start offsets, filesystem types and labels scripts/install-media.sh writes to a real disk
+# (the iron-proven layout). tests/iso.tcyr reads that script and fails when the two disagree. Two
+# deliberate differences: the rootfs partition is sized for an image instead of a 25 GiB disk, and
+# the `fstest` partition (a filesystem test area) is not shipped.
+
+var ISO_ESP_START_MIB  = 1;
+var ISO_ROOT_START_MIB = 256;       # the ESP is 1..256 MiB
+var ISO_ROOT_MIB_DEF   = 1024;
+var ISO_ROOT_MIB_MIN   = 128;
+var ISO_ROOT_MIB_MAX   = 25600;     # install-media.sh's own 25 GiB
+var ISO_TAIL_MIB       = 1;         # room for the backup GPT
+
+fn iso_esp_label()  { return "AGNOSBOOT"; }
+fn iso_root_label() { return "agnos-fs"; }
+
+fn iso_esp_mib(): i64 { return ISO_ROOT_START_MIB - ISO_ESP_START_MIB; }
+fn iso_total_mib(root_mib): i64 { return ISO_ROOT_START_MIB + root_mib + ISO_TAIL_MIB; }
+fn iso_mib_to_sector(mib): i64 { return mib * 2048; }       # agnos reads 512-byte sectors only
+fn iso_last_sector(start_mib, size_mib): i64 { return iso_mib_to_sector(start_mib + size_mib) - 1; }
+
+fn iso_root_mib_ok(mib): i64 {
+    if (mib < ISO_ROOT_MIB_MIN) { return 0; }
+    if (mib > ISO_ROOT_MIB_MAX) { return 0; }
+    return 1;
+}
+
+# Decimal digits only, no sign, at most 9 of them. -1 on anything else.
+fn iso_parse_uint(s): i64 {
+    var n = strlen(s);
+    if (n < 1 || n > 9) { return 0 - 1; }
+    var v = 0;
+    var i = 0;
+    while (i < n) {
+        var c = load8(s + i);
+        if (c < 48 || c > 57) { return 0 - 1; }
+        v = v * 10 + (c - 48);
+        i = i + 1;
+    }
+    return v;
+}
+
+# --- tool manifest -----------------------------------------------------------------------------
+# One row per binary in /bin. Every row is built `cyrius build --agnos` by iso.cyr, in its own repo
+# at that repo's own cyrius pin; nothing is taken from a sibling's build/ directory.
+#
+# Not here, and why (distribution.md): kybernet and argonaut (PID 1 is the kernel's own init, which
+# execs /bin/agnsh), cyim-lsp (compiled into cyim), nous (compiled into ark; its own program only
+# runs a self-check), shakti (no agnos backend yet), and the T4 AI layer (a later profile).
+
+enum IsoTool {
+    IT_NAME  = 0;       # /bin/<name>
+    IT_REPO  = 8;       # sibling repo directory
+    IT_ENTRY = 16;      # source entry, relative to the repo
+    IT_TIER  = 24;
+    IT_SIZE  = 32;
+}
+
+fn _iso_row(v, tier, name, repo, entry): i64 {
+    var r = alloc(IT_SIZE);
+    store64(r + IT_NAME, name);
+    store64(r + IT_REPO, repo);
+    store64(r + IT_ENTRY, entry);
+    store64(r + IT_TIER, tier);
+    vec_push(v, r);
+    return 0;
+}
+
+fn iso_manifest(): i64 {
+    var v = vec_new();
+    # T0 — minimal bootable. agnsh is mandatory: the kernel execs /bin/agnsh by that exact path.
+    _iso_row(v, 0, "agnsh",  "agnoshi",     "src/agnsh.cyr");
+    _iso_row(v, 0, "kriya",  "kriya",       "src/main.cyr");
+    _iso_row(v, 0, "cmdrs",  "commandress", "src/main.cyr");
+    # T1 — base CLI. klug is the kernel-log reader every iron burn is read out with.
+    _iso_row(v, 1, "owl",    "owl",         "src/main.cyr");
+    _iso_row(v, 1, "cyim",   "cyim",        "src/main.cyr");
+    _iso_row(v, 1, "sit",    "sit",         "src/main.cyr");
+    _iso_row(v, 1, "hapi",   "hapi",        "src/main.cyr");
+    _iso_row(v, 1, "iam",    "iam",         "src/main.cyr");
+    _iso_row(v, 1, "shu",    "chakshu",     "src/main.cyr");
+    _iso_row(v, 1, "bnrmr",  "bannermanor", "src/main.cyr");
+    _iso_row(v, 1, "kii",    "kii",         "src/main.cyr");
+    _iso_row(v, 1, "klug",   "klug",        "src/main.cyr");
+    # T2 — self-extension.
+    _iso_row(v, 2, "ark",    "ark",         "src/main.cyr");
+    # T3 — security.
+    _iso_row(v, 3, "aegis",  "aegis",       "src/main.cyr");
+    _iso_row(v, 3, "kavach", "kavach",      "src/main.cyr");
+    _iso_row(v, 3, "phylax", "phylax",      "src/main.cyr");
+    return v;
+}
+
+# kriya is one binary that answers to many names; each of these becomes /bin/<verb> -> kriya. agnsh
+# has no in-process file commands, so without them there is no `ls`.
+fn iso_kriya_verbs(): i64 {
+    var v = vec_new();
+    vec_push(v, "ls");    vec_push(v, "cp");    vec_push(v, "mv");
+    vec_push(v, "rm");    vec_push(v, "mkdir"); vec_push(v, "rmdir");
+    vec_push(v, "touch"); vec_push(v, "echo");  vec_push(v, "wc");
+    vec_push(v, "find");  vec_push(v, "grep");
+    return v;
+}
+
+# Every /bin name must be unique: a second claimant would silently overwrite the first.
+# Returns 0, or the first duplicated name.
+fn iso_duplicate_name(tools, verbs): i64 {
+    var all = vec_new();
+    var i = 0;
+    while (i < vec_len(tools)) { vec_push(all, load64(vec_get(tools, i) + IT_NAME)); i = i + 1; }
+    i = 0;
+    while (i < vec_len(verbs)) { vec_push(all, vec_get(verbs, i)); i = i + 1; }
+    i = 0;
+    while (i < vec_len(all)) {
+        var j = i + 1;
+        while (j < vec_len(all)) {
+            if (streq(vec_get(all, i), vec_get(all, j)) == 1) { return vec_get(all, i); }
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    return 0;
+}
+
+# --- input checks ------------------------------------------------------------------------------
+
+fn _iso_le(p, n): i64 {
+    var v = 0;
+    var i = n - 1;
+    while (i >= 0) { v = (v << 8) | load8(p + i); i = i - 1; }
+    return v;
+}
+
+# agnos execs static x86-64 ELF64 images only. 1 when `buf` (the first `n` bytes of the file) is one:
+# the right class and machine, ET_EXEC, and no PT_INTERP, so it needs no loader.
+fn iso_is_static_elf64(buf, n): i64 {
+    if (n < 64) { return 0; }
+    if (load8(buf) != 0x7F || load8(buf + 1) != 69) { return 0; }       # 7F 'E'
+    if (load8(buf + 2) != 76 || load8(buf + 3) != 70) { return 0; }     # 'L' 'F'
+    if (load8(buf + 4) != 2 || load8(buf + 5) != 1) { return 0; }       # ELF64, little-endian
+    if (_iso_le(buf + 16, 2) != 2) { return 0; }                        # ET_EXEC
+    if (_iso_le(buf + 18, 2) != 62) { return 0; }                       # EM_X86_64
+    var phoff = _iso_le(buf + 32, 8);
+    var phentsize = _iso_le(buf + 54, 2);
+    var phnum = _iso_le(buf + 56, 2);
+    if (phnum < 1 || phentsize != 56) { return 0; }
+    if (phoff < 64 || phoff + phnum * phentsize > n) { return 0; }
+    var i = 0;
+    while (i < phnum) {
+        if (_iso_le(buf + phoff + i * phentsize, 4) == 3) { return 0; } # PT_INTERP
+        i = i + 1;
+    }
+    return 1;
+}
+
+# agnos scripts/build.sh writes build/agnos.flags beside the kernel: `flags=` (empty for the plain
+# production kernel), `md5=` of the image it built, and `layout=` pass/fail. Find `key` at the start
+# of a line and return its value as a fresh cstr, or 0 when the key is absent.
+fn iso_flags_value(text, n, key): i64 {
+    var klen = strlen(key);
+    var at = 0;
+    while (at < n) {
+        var end = at;
+        while (end < n && load8(text + end) != 10) { end = end + 1; }
+        if (end - at >= klen && memeq(text + at, key, klen) == 1) {
+            var len = end - at - klen;
+            var out = alloc(len + 1);
+            memcpy(out, text + at + klen, len);
+            store8(out + len, 0);
+            return out;
+        }
+        at = end + 1;
+    }
+    return 0;
+}
+
+enum IsoKernel {
+    IK_OK       = 0;
+    IK_NORECORD = 1;    # no flags= / md5= line: not something build.sh vouches for
+    IK_FLAGGED  = 2;    # a test kernel
+    IK_CHANGED  = 3;    # the file is not the one the record describes
+    IK_LAYOUT   = 4;    # build.sh's image-layout check did not pass
+}
+
+fn iso_kernel_verdict(text, n, actual_md5): i64 {
+    var flags = iso_flags_value(text, n, "flags=");
+    var md5 = iso_flags_value(text, n, "md5=");
+    var layout = iso_flags_value(text, n, "layout=");
+    if (flags == 0 || md5 == 0 || strlen(md5) != 32) { return IK_NORECORD; }
+    if (streq(md5, actual_md5) != 1) { return IK_CHANGED; }
+    if (strlen(flags) != 0) { return IK_FLAGGED; }
+    if (layout == 0 || streq(layout, "pass") != 1) { return IK_LAYOUT; }
+    return IK_OK;
+}
