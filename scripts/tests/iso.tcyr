@@ -1,0 +1,137 @@
+# iso.tcyr — tests for src/iso_plan.cyr: the image's manifest, its layout and its input checks
+#
+# Builds no image and boots nothing; `build/iso --boot` is the end-to-end check. Run from scripts/.
+
+include "lib/string.cyr"
+include "lib/alloc.cyr"
+include "lib/fmt.cyr"
+include "lib/vec.cyr"
+include "lib/str.cyr"
+include "lib/syscalls.cyr"
+include "lib/io.cyr"
+include "lib/fs.cyr"
+include "lib/assert.cyr"
+include "src/iso_plan.cyr"
+
+fn has_tool(tools, name) {
+    var i = 0;
+    while (i < vec_len(tools)) {
+        if (streq(load64(vec_get(tools, i) + IT_NAME), name) == 1) { return 1; }
+        i = i + 1;
+    }
+    return 0;
+}
+
+# A minimal static x86-64 ELF64 header with one PT_LOAD.
+fn good_elf() {
+    var b = alloc(256);
+    memset(b, 0, 256);
+    store8(b, 0x7F); store8(b + 1, 69); store8(b + 2, 76); store8(b + 3, 70);
+    store8(b + 4, 2); store8(b + 5, 1);
+    store8(b + 16, 2);          # ET_EXEC
+    store8(b + 18, 62);         # x86-64
+    store8(b + 32, 64);         # program headers at 64
+    store8(b + 54, 56);
+    store8(b + 56, 1);
+    store8(b + 64, 1);          # PT_LOAD
+    return b;
+}
+
+fn test_layout() {
+    # install-media.sh is the iron-proven layout; the image must not drift from it.
+    var buf = alloc(131072);
+    var n = file_read_all("install-media.sh", buf, 131071);
+    assert_eq(n > 0, 1, "install-media.sh is readable (run from scripts/)");
+    if (n < 0) { n = 0; }
+    store8(buf + n, 0);
+    assert_eq(strstr(buf, "mkpart AGNOS-BOOT fat32 1MiB 256MiB") >= 0, 1, "install-media.sh: ESP is 1..256 MiB");
+    assert_eq(strstr(buf, "mkpart agnos-fs ext4 256MiB ") >= 0, 1, "install-media.sh: rootfs starts at 256 MiB");
+    assert_eq(strstr(buf, "mkfs.fat -F32 -n AGNOSBOOT") >= 0, 1, "install-media.sh: ESP label");
+    assert_eq(strstr(buf, "mkfs.ext4 -F -L agnos-fs -E lazy_itable_init=0,lazy_journal_init=0") >= 0, 1, "install-media.sh: rootfs label and mkfs options");
+    assert_eq(ISO_ESP_START_MIB, 1, "image: ESP starts at 1 MiB");
+    assert_eq(ISO_ROOT_START_MIB, 256, "image: rootfs starts at 256 MiB");
+    assert_eq(streq(iso_esp_label(), "AGNOSBOOT"), 1, "image: ESP label");
+    assert_eq(streq(iso_root_label(), "agnos-fs"), 1, "image: rootfs label");
+
+    assert_eq(iso_mib_to_sector(1), 2048, "1 MiB is 2048 sectors");
+    assert_eq(iso_last_sector(ISO_ESP_START_MIB, iso_esp_mib()) + 1, iso_mib_to_sector(ISO_ROOT_START_MIB), "the ESP ends where the rootfs starts");
+    assert_eq(iso_last_sector(ISO_ROOT_START_MIB, 1024), 2621439, "rootfs last sector at 1024 MiB");
+    assert_eq(iso_total_mib(1024), 1281, "image size leaves room for the backup GPT");
+    return 0;
+}
+
+fn test_numbers() {
+    assert_eq(iso_parse_uint("1024"), 1024, "parse 1024");
+    assert_eq(iso_parse_uint(""), 0 - 1, "empty is refused");
+    assert_eq(iso_parse_uint("-5"), 0 - 1, "a sign is refused");
+    assert_eq(iso_parse_uint("12x"), 0 - 1, "trailing junk is refused");
+    assert_eq(iso_parse_uint("9999999999"), 0 - 1, "too many digits is refused");
+    assert_eq(iso_root_mib_ok(127), 0, "127 MiB is too small");
+    assert_eq(iso_root_mib_ok(128), 1, "128 MiB is accepted");
+    assert_eq(iso_root_mib_ok(25600), 1, "25600 MiB is accepted");
+    assert_eq(iso_root_mib_ok(25601), 0, "25601 MiB is too big");
+    return 0;
+}
+
+fn test_manifest() {
+    var tools = iso_manifest();
+    var verbs = iso_kriya_verbs();
+    assert_eq(iso_duplicate_name(tools, verbs), 0, "no two entries claim one /bin name");
+    assert_eq(has_tool(tools, "agnsh"), 1, "agnsh ships: the kernel execs /bin/agnsh");
+    assert_eq(has_tool(tools, "kriya"), 1, "kriya ships: the file commands link to it");
+    assert_eq(vec_len(verbs), 11, "eleven kriya verbs");
+    _iso_row(tools, 1, "ls", "elsewhere", "src/main.cyr");
+    var dup = iso_duplicate_name(tools, verbs);
+    assert_eq(dup != 0, 1, "a tool named like a kriya verb is caught");
+    if (dup != 0) { assert_eq(streq(dup, "ls"), 1, "and named"); }
+    return 0;
+}
+
+fn test_elf() {
+    assert_eq(iso_is_static_elf64(good_elf(), 256), 1, "a static x86-64 ELF is accepted");
+    assert_eq(iso_is_static_elf64(good_elf(), 63), 0, "a truncated header is refused");
+    assert_eq(iso_is_static_elf64(good_elf(), 100), 0, "a truncated program header table is refused");
+    var b = good_elf();
+    store8(b, 0);
+    assert_eq(iso_is_static_elf64(b, 256), 0, "bad magic is refused");
+    b = good_elf();
+    store8(b + 4, 1);
+    assert_eq(iso_is_static_elf64(b, 256), 0, "ELF32 is refused");
+    b = good_elf();
+    store8(b + 18, 183);
+    assert_eq(iso_is_static_elf64(b, 256), 0, "aarch64 is refused");
+    b = good_elf();
+    store8(b + 16, 3);
+    assert_eq(iso_is_static_elf64(b, 256), 0, "a PIE / shared object is refused");
+    b = good_elf();
+    store8(b + 64, 3);
+    assert_eq(iso_is_static_elf64(b, 256), 0, "a binary that needs a loader is refused");
+    return 0;
+}
+
+fn verdict(text, md5) { return iso_kernel_verdict(text, strlen(text), md5); }
+
+fn test_kernel_record() {
+    var m = "2afd202b1acc0952fd2a13c7c1f3fa9d";
+    assert_eq(verdict("flags=\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\nlayout=pass\n", m), IK_OK, "a plain production kernel is accepted");
+    assert_eq(verdict("flags=DOOM_DIRECTMAP\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\nlayout=pass\n", m), IK_FLAGGED, "a test kernel is refused");
+    assert_eq(verdict("flags=\nmd5=00000000000000000000000000000000\nlayout=pass\n", m), IK_CHANGED, "a kernel the record does not describe is refused");
+    assert_eq(verdict("flags=\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\nlayout=fail\n", m), IK_LAYOUT, "a failed layout check is refused");
+    assert_eq(verdict("flags=\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\n", m), IK_LAYOUT, "a missing layout line is refused");
+    assert_eq(verdict("", m), IK_NORECORD, "no record is refused");
+    assert_eq(verdict("flags=\nmd5=\nlayout=pass\n", m), IK_NORECORD, "an empty checksum is refused");
+    return 0;
+}
+
+fn main() {
+    alloc_init();
+    test_layout();
+    test_numbers();
+    test_manifest();
+    test_elf();
+    test_kernel_record();
+    return assert_summary();
+}
+
+var r = main();
+syscall(SYS_EXIT, r);

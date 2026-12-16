@@ -76,6 +76,8 @@ jobs:
           mkdir -p build
           cyrius build src/boot.cyr build/boot
           echo "boot: $(wc -c < build/boot) bytes"
+          cyrius build src/iso.cyr build/iso
+          echo "iso: $(wc -c < build/iso) bytes"
 
       - name: Verify ELF
         run: xxd -l 4 build/boot | grep -q "7f45 4c46"
@@ -87,7 +89,9 @@ jobs:
         run: ./build/boot --help 2>&1 | head -20
 
       - name: Test
-        run: cyrius test tests/boot.tcyr
+        run: |
+          cyrius test tests/boot.tcyr
+          cyrius test tests/iso.tcyr
 
   docs:
     name: Documentation

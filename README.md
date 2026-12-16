@@ -3,11 +3,11 @@
 > **A** **G**eneral **N**etworked **O**perating **S**ystem
 
 [![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
-[![Kernel](https://img.shields.io/badge/kernel-AGNOS%201.57.10-orange)](https://github.com/MacCracken/agnos)
-[![Language](https://img.shields.io/badge/Cyrius-6.6.8-red)](https://github.com/MacCracken/cyrius)
+[![Kernel](https://img.shields.io/badge/kernel-AGNOS%201.57.19-orange)](https://github.com/MacCracken/agnos)
+[![Language](https://img.shields.io/badge/Cyrius-6.7.18-red)](https://github.com/MacCracken/cyrius)
 ![Status](https://img.shields.io/badge/status-pre--beta-yellow)
 
-**AGNOS** is a sovereign operating system written in **Cyrius** — a systems language with a 29KB seed, zero external dependencies, and a self-hosting compiler. The kernel boots to a typeable shell on real AMD hardware (Boot-to-Shell MVP, 2026-05-15). Since then, validated **on real AMD Zen** unless noted — the latest iron burn is agnos **1.57.1** (2026-09-08); 1.57.2 → 1.57.10 are built and QEMU-gated but **not burned**:
+**AGNOS** is a sovereign operating system written in **Cyrius** — a systems language with a 29KB seed, zero external dependencies, and a self-hosting compiler. The kernel boots to a typeable shell on real AMD hardware (Boot-to-Shell MVP, 2026-05-15). Since then, validated **on real AMD Zen** unless noted — the latest iron burn is agnos **1.57.1** (2026-09-08); 1.57.2 → 1.57.19 are built and QEMU-gated but **not burned**:
 
 - **Storage** — NVMe / SATA / USB-MS stack, iron-validated.
 - **Networking** — full TCP/IP + DHCP + DNS + NTP + ICMP over an r8169 NIC, iron-validated.
@@ -141,7 +141,7 @@ The desktop tier itself is live — the native **aethersafha** compositor hosts 
 | Third-party security audit | Public-beta gate |
 | Community testing program (formal enrollment) | Public-beta gate |
 
-**Closed-beta target: undated** — it slipped past late August 2026 and keeps slipping; AGNOS first has to become usable for its founder's own daily work, and there is still a great deal to do | **Public-beta target: after the closed beta** | **GA target: late fall / early winter 2026** (the 2026-06-29 plan; it sits downstream of both betas)
+**Closed-beta target: undated** — it slipped past late August 2026 and keeps slipping; AGNOS first has to become usable for its founder's own daily work, and there is still a great deal to do | **Public-beta target: after the closed beta** | **GA target: undated** (it sits downstream of both betas; the 2026-06-29 dated plan has passed)
 
 See [CHANGELOG.md](CHANGELOG.md) for full details.
 
@@ -152,16 +152,16 @@ See [CHANGELOG.md](CHANGELOG.md) for full details.
 ```bash
 git clone https://github.com/MacCracken/agnosticos.git
 cd agnosticos/scripts
-cyrius build src/boot.cyr build/boot
-./build/boot --status
+cyrius build src/iso.cyr build/iso
+./build/iso --check          # is everything the disk image needs here?
+./build/iso --boot           # build build/image/agnos-x86_64.img and boot it under OVMF
 ```
+
+The image builder expects the [sibling repos](docs/installation/README.md#disk-image) beside `agnosticos`. The image has not been booted on hardware yet.
 
 ### Boot in QEMU
 
-```bash
-cd agnosticos
-make boot-test
-```
+The agnos kernel boots through **gnoboot + OVMF**, not QEMU `-kernel` (it has been an ELF64 with no PVH note since agnos 1.30.0). Use the smoke harnesses in the [agnos](https://github.com/MacCracken/agnos) repo's `scripts/smoke/`. This repo's `make boot-test` and `./build/boot --test` predate that and cannot boot a current kernel; see [`scripts/README.md`](scripts/README.md).
 
 ## System Requirements
 

@@ -1,0 +1,829 @@
+# iso.cyr — build the distributable AGNOS disk image
+#
+# Writes agnos-x86_64.img: the media layout scripts/install-media.sh writes to a real disk (GPT, a
+# FAT32 ESP with gnoboot and the kernel, an ext4 rootfs), as a file. Needs no root and mounts nothing.
+# The plan is docs/development/distribution.md; the manifest and layout are in src/iso_plan.cyr.
+#
+# Run from scripts/:
+#   cyrius build src/iso.cyr build/iso
+#   ./build/iso --check           # resolve everything the image needs, build nothing
+#   ./build/iso                   # build build/image/agnos-x86_64.img
+#   ./build/iso --boot            # build it, then boot it under OVMF to the agnsh prompt
+#   ./build/iso --boot-only       # boot the image already built
+#
+# The kernel and gnoboot are taken as built in their repos; every tool in /bin is built here, for
+# agnos, in its own repo at its own cyrius pin.
+
+include "lib/string.cyr"
+include "lib/alloc.cyr"
+include "lib/fmt.cyr"
+include "lib/vec.cyr"
+include "lib/str.cyr"
+include "lib/syscalls.cyr"
+include "lib/io.cyr"
+include "lib/fs.cyr"
+include "lib/args.cyr"
+include "lib/tagged.cyr"
+include "lib/process.cyr"
+include "lib/chrono.cyr"
+include "src/iso_plan.cyr"
+
+# --- state -------------------------------------------------------------------------------------
+
+var opt_check     = 0;
+var opt_boot      = 0;
+var opt_boot_only = 0;
+var opt_root_mib  = 0;
+var opt_out       = 0;
+
+var out_dir = 0;            # absolute
+var env_path = 0;           # "PATH=..."
+var env_home = 0;           # "HOME=..."
+var missing = 0;            # resolve: how many required things are absent
+
+# Host tools, resolved to absolute paths once.
+var t_env = 0;      var t_cyrius = 0;   var t_mkext4 = 0;   var t_mkfat = 0;
+var t_mmd = 0;      var t_mcopy = 0;    var t_sgdisk = 0;   var t_dd = 0;
+var t_truncate = 0; var t_sha = 0;      var t_md5 = 0;      var t_rm = 0;
+var t_sh = 0;       var t_mkdir = 0;    var t_cp = 0;       var t_cmp = 0;      var t_debugfs = 0;
+var t_e2fsck = 0;   var t_dumpe2fs = 0; var t_realpath = 0; var t_qemu = 0;
+
+fn kernel_path()  { return "../../agnos/build/agnos"; }
+fn gnoboot_path() { return "../../gnoboot/build/BOOTX64.EFI"; }
+fn fonts_dir()    { return "../../bannermanor/fonts"; }
+
+# --- small helpers -----------------------------------------------------------------------------
+
+fn prints(s) { file_write(1, s, strlen(s)); return 0; }
+
+fn cat(a, b) {
+    var la = strlen(a);
+    var lb = strlen(b);
+    var r = alloc(la + lb + 1);
+    memcpy(r, a, la);
+    memcpy(r + la, b, lb);
+    store8(r + la + lb, 0);
+    return r;
+}
+
+fn cat3(a, b, c) { return cat(cat(a, b), c); }
+
+fn num(n) { return str_data(str_from_int(n)); }
+
+fn die(msg) {
+    prints("iso: ");
+    println(msg);
+    sys_exit(1);
+    return 0;
+}
+
+fn pad_to(s, width) {
+    prints(s);
+    var n = strlen(s);
+    while (n < width) { prints(" "); n = n + 1; }
+    return 0;
+}
+
+fn size_of(path) {
+    var fd = file_open(path, O_RDONLY, 0);
+    if (fd < 0) { return 0 - 1; }
+    var sz = sys_lseek(fd, 0, 2);
+    file_close(fd);
+    return sz;
+}
+
+fn first_line(path) {
+    var buf = alloc(256);
+    var n = file_read_all(path, buf, 255);
+    if (n <= 0) { return "?"; }
+    var i = 0;
+    while (i < n && load8(buf + i) != 10 && load8(buf + i) != 13) { i = i + 1; }
+    store8(buf + i, 0);
+    return buf;
+}
+
+# The repo's `cyrius = "x.y.z"` pin, or "?".
+fn pin_of(repo_dir) {
+    var buf = alloc(65536);
+    var n = file_read_all(cat(repo_dir, "/cyrius.cyml"), buf, 65535);
+    if (n <= 0) { return "?"; }
+    store8(buf + n, 0);
+    var v = iso_flags_value(buf, n, "cyrius = \"");
+    if (v == 0) { return "?"; }
+    var i = 0;
+    while (load8(v + i) != 0 && load8(v + i) != 34) { i = i + 1; }
+    store8(v + i, 0);
+    return v;
+}
+
+# --- running host tools ------------------------------------------------------------------------
+
+fn find_tool(name) {
+    var dirs = cat(env_path + 5, ":/usr/local/sbin:/usr/sbin:/sbin:/usr/bin:/bin");
+    var n = strlen(dirs);
+    var at = 0;
+    while (at < n) {
+        var end = at;
+        while (end < n && load8(dirs + end) != 58) { end = end + 1; }
+        if (end > at) {
+            var d = alloc(end - at + 1);
+            memcpy(d, dirs + at, end - at);
+            store8(d + (end - at), 0);
+            var p = cat3(d, "/", name);
+            if (file_exists(p) == 1) { return p; }
+        }
+        at = end + 1;
+    }
+    return 0;
+}
+
+fn need_tool(name) {
+    var p = find_tool(name);
+    if (p == 0) {
+        prints("  MISS   host tool ");
+        println(name);
+        missing = missing + 1;
+    }
+    return p;
+}
+
+fn argv1(a) { var v = vec_new(); vec_push(v, a); return v; }
+
+# Run `args`, capturing what it prints. Dies, showing that output, unless it exits 0. Returns the
+# output as a cstr. The shell is here only to fold stderr in: exec_capture_status discards it, and a
+# compile error or an mkfs complaint is written there. The arguments pass through unparsed.
+fn must(args, what) {
+    var cap = 262144;
+    var buf = alloc(cap);
+    var st[16];
+    var a = argv1(t_sh);
+    vec_push(a, "-c");
+    vec_push(a, "exec \"$0\" \"$@\" 2>&1");
+    var k = 0;
+    while (k < vec_len(args)) { vec_push(a, vec_get(args, k)); k = k + 1; }
+    var n = exec_capture_status(a, buf, cap - 1, &st);
+    if (n < 0) { n = 0; }
+    store8(buf + n, 0);
+    if (load64(&st) != 0) {
+        println(buf);
+        prints("iso: ");
+        prints(what);
+        prints(" failed (exit ");
+        prints(num(load64(&st)));
+        println(")");
+        sys_exit(1);
+    }
+    return buf;
+}
+
+fn hash_with(tool, path, hexlen) {
+    var a = argv1(tool);
+    vec_push(a, path);
+    var o = must(a, "hashing");
+    if (strlen(o) < hexlen) { die("unexpected hash output"); }
+    store8(o + hexlen, 0);
+    return o;
+}
+
+fn same_file(a, b) {
+    var v = argv1(t_cmp);
+    vec_push(v, "-s");
+    vec_push(v, a);
+    vec_push(v, b);
+    if (exec_vec(v) == 0) { return 1; }
+    return 0;
+}
+
+# --- stage 0: resolve --------------------------------------------------------------------------
+
+fn row(status, name, detail) {
+    prints("  ");
+    pad_to(status, 9);
+    pad_to(name, 12);
+    println(detail);
+    return 0;
+}
+
+fn resolve_host_tools() {
+    t_env = need_tool("env");           t_cyrius = need_tool("cyrius");
+    t_mkext4 = need_tool("mkfs.ext4");  t_mkfat = need_tool("mkfs.fat");
+    t_mmd = need_tool("mmd");           t_mcopy = need_tool("mcopy");
+    t_sgdisk = need_tool("sgdisk");     t_dd = need_tool("dd");
+    t_truncate = need_tool("truncate"); t_sha = need_tool("sha256sum");
+    t_md5 = need_tool("md5sum");        t_rm = need_tool("rm");
+    t_mkdir = need_tool("mkdir");       t_cp = need_tool("cp");
+    t_cmp = need_tool("cmp");           t_debugfs = need_tool("debugfs");
+    t_e2fsck = need_tool("e2fsck");     t_dumpe2fs = need_tool("dumpe2fs");
+    t_realpath = need_tool("realpath"); t_sh = need_tool("sh");
+    if (opt_boot == 1 || opt_boot_only == 1) { t_qemu = need_tool("qemu-system-x86_64"); }
+    return 0;
+}
+
+fn resolve_kernel() {
+    var k = kernel_path();
+    if (file_exists(k) != 1) {
+        row("MISS", "kernel", "../../agnos/build/agnos — run: (cd ../../agnos && sh scripts/build.sh)");
+        missing = missing + 1;
+        return 0;
+    }
+    var buf = alloc(4096);
+    var n = file_read_all(cat(k, ".flags"), buf, 4095);
+    if (n < 0) { n = 0; }
+    var v = iso_kernel_verdict(buf, n, hash_with(t_md5, k, 32));
+    var ver = first_line("../../agnos/VERSION");
+    if (v == IK_OK) {
+        row("OK", "kernel", cat(cat3("v", ver, "  plain production build, "), cat(num(size_of(k)), " bytes")));
+        return 0;
+    }
+    missing = missing + 1;
+    if (v == IK_FLAGGED) {
+        row("REFUSE", "kernel", cat3("recorded as a test kernel [", iso_flags_value(buf, n, "flags="), "]"));
+    } elif (v == IK_CHANGED) {
+        row("REFUSE", "kernel", "not the file agnos's build record describes (checksum differs)");
+    } elif (v == IK_LAYOUT) {
+        row("REFUSE", "kernel", "agnos's image-layout check did not pass for this build");
+    } else {
+        row("REFUSE", "kernel", "no build record (agnos.flags) beside it");
+    }
+    println("                        rebuild it: (cd ../../agnos && sh scripts/build.sh)");
+    return 0;
+}
+
+fn resolve_gnoboot() {
+    var g = gnoboot_path();
+    var buf = alloc(2);
+    var fd = file_open(g, O_RDONLY, 0);
+    var n = 0;
+    if (fd >= 0) { n = file_read(fd, buf, 2); file_close(fd); }
+    if (n != 2 || load8(buf) != 77 || load8(buf + 1) != 90) {       # "MZ"
+        row("MISS", "gnoboot", "../../gnoboot/build/BOOTX64.EFI is absent or not a PE image");
+        missing = missing + 1;
+        return 0;
+    }
+    row("OK", "gnoboot", cat(cat3("v", first_line("../../gnoboot/VERSION"), "  "), cat(num(size_of(g)), " bytes")));
+    return 0;
+}
+
+fn resolve_tools(tools) {
+    var i = 0;
+    while (i < vec_len(tools)) {
+        var r = vec_get(tools, i);
+        var dir = cat("../../", load64(r + IT_REPO));
+        var src = cat3(dir, "/", load64(r + IT_ENTRY));
+        if (file_exists(src) != 1) {
+            row("MISS", load64(r + IT_NAME), src);
+            missing = missing + 1;
+        } else {
+            row("OK", load64(r + IT_NAME), cat(cat(cat3("T", num(load64(r + IT_TIER)), "  "), load64(r + IT_REPO)),
+                cat(cat3(" v", first_line(cat(dir, "/VERSION")), ", cyrius "), pin_of(dir))));
+        }
+        i = i + 1;
+    }
+    return 0;
+}
+
+fn resolve(tools, verbs) {
+    println("");
+    println("=== AGNOS image: resolve ===");
+    var dup = iso_duplicate_name(tools, verbs);
+    if (dup != 0) { die(cat("two manifest entries claim /bin/", dup)); }
+    resolve_host_tools();
+    if (t_md5 != 0) { resolve_kernel(); }
+    resolve_gnoboot();
+    resolve_tools(tools);
+    if (missing != 0) { die(cat(num(missing), " required item(s) missing or refused; nothing was built")); }
+    return 0;
+}
+
+# --- output directory --------------------------------------------------------------------------
+
+fn out(name) { return cat3(out_dir, "/", name); }
+
+fn remove_out(name) {
+    var a = argv1(t_rm);
+    vec_push(a, "-rf");
+    vec_push(a, "--");
+    vec_push(a, out(name));
+    must(a, "rm");
+    return 0;
+}
+
+# Everything here is rebuilt each run, so it is deleted first — but only from a directory this
+# program created and marked, so a mistyped --out cannot empty someone else's.
+fn prepare_out() {
+    var a = argv1(t_realpath);
+    vec_push(a, "-m");
+    vec_push(a, opt_out);
+    var p = must(a, "realpath");
+    var n = strlen(p);
+    if (n > 0 && load8(p + n - 1) == 10) { store8(p + n - 1, 0); }
+    out_dir = p;
+
+    var marker = out(".agnos-image");
+    if (is_dir(str_from(out_dir)) == 1) {
+        if (file_exists(marker) != 1 && vec_len(dir_list(str_from(out_dir))) > 0) {
+            die(cat(out_dir, " exists, is not empty and was not made by this program; choose another --out"));
+        }
+    }
+    if (opt_boot_only == 1) { return 0; }
+    var m = argv1(t_mkdir);
+    vec_push(m, "-p");
+    vec_push(m, out_dir);
+    must(m, "mkdir");
+    file_write_all(marker, "made by agnosticos scripts/build/iso\n", 37);
+    remove_out("rootfs");
+    remove_out("check");
+    remove_out("agnos-x86_64.img");
+    remove_out("agnos-x86_64.img.sha256");
+    remove_out("agnos-x86_64.manifest.txt");
+    return 0;
+}
+
+# --- stage 1: rootfs tree ----------------------------------------------------------------------
+
+fn mkdirs(path) {
+    var m = argv1(t_mkdir);
+    vec_push(m, "-p");
+    vec_push(m, path);
+    must(m, "mkdir");
+    return 0;
+}
+
+# Build one manifest row for agnos into the staged /bin and check what came out.
+fn build_tool(r) {
+    var name = load64(r + IT_NAME);
+    var dest = out(cat("rootfs/bin/", name));
+    var a = argv1(t_env);
+    vec_push(a, "-C");
+    vec_push(a, cat("../../", load64(r + IT_REPO)));
+    vec_push(a, env_path);
+    vec_push(a, env_home);
+    vec_push(a, t_cyrius);
+    vec_push(a, "build");
+    vec_push(a, "--agnos");
+    vec_push(a, load64(r + IT_ENTRY));
+    vec_push(a, dest);
+    must(a, cat("building ", name));
+    var hdr = alloc(4096);
+    var n = 0;
+    var fd = file_open(dest, O_RDONLY, 0);
+    if (fd >= 0) { n = file_read(fd, hdr, 4096); file_close(fd); }
+    if (iso_is_static_elf64(hdr, n) != 1) { die(cat(name, " did not build to a static x86-64 ELF")); }
+    if (sys_chmod(dest, 493) < 0) { die(cat("chmod failed on ", dest)); }      # 0755
+    return 0;
+}
+
+fn build_rootfs(tools, verbs, doc) {
+    println("");
+    println("=== Building /bin for agnos ===");
+    mkdirs(out("rootfs/bin"));
+    mkdirs(out("rootfs/etc"));
+    mkdirs(out("rootfs/tmp"));
+    mkdirs(out("rootfs/share/bannermanor"));
+    var i = 0;
+    while (i < vec_len(tools)) {
+        var r = vec_get(tools, i);
+        var name = load64(r + IT_NAME);
+        var dir = cat("../../", load64(r + IT_REPO));
+        build_tool(r);
+        var dest = out(cat("rootfs/bin/", name));
+        var ver = first_line(cat(dir, "/VERSION"));
+        var bytes = num(size_of(dest));
+        row("built", name, cat(cat3("v", ver, "  "), cat(bytes, " bytes")));
+        doc_line(doc, cat("/bin/", name), cat3(load64(r + IT_REPO), " ", ver), pin_of(dir), bytes, hash_with(t_sha, dest, 64));
+        i = i + 1;
+    }
+    i = 0;
+    while (i < vec_len(verbs)) {
+        if (sys_symlink("kriya", out(cat("rootfs/bin/", vec_get(verbs, i)))) < 0) {
+            die(cat("could not link /bin/", vec_get(verbs, i)));
+        }
+        i = i + 1;
+    }
+    row("linked", "kriya", cat(num(vec_len(verbs)), " file commands (ls, cp, mv, ...)"));
+
+    # bnrmr has one font built in and loads the rest from here.
+    var c = argv1(t_cp);
+    vec_push(c, "-r");
+    vec_push(c, fonts_dir());
+    vec_push(c, out("rootfs/share/bannermanor/"));
+    must(c, "copying bannermanor's fonts");
+    return 0;
+}
+
+fn doc_line(doc, what, source, pin, bytes, hash) {
+    str_builder_add_cstr(doc, what);   str_builder_add_cstr(doc, "  ");
+    str_builder_add_cstr(doc, source); str_builder_add_cstr(doc, "  cyrius ");
+    str_builder_add_cstr(doc, pin);    str_builder_add_cstr(doc, "  ");
+    str_builder_add_cstr(doc, bytes);  str_builder_add_cstr(doc, " B  sha256 ");
+    str_builder_add_cstr(doc, hash);   str_builder_add_cstr(doc, "\n");
+    return 0;
+}
+
+fn doc_start() {
+    var doc = str_builder_new();
+    str_builder_add_cstr(doc, "AGNOS image contents (agnosticos scripts/src/iso.cyr)\n\n");
+    doc_line(doc, "/boot/agnos", cat("agnos ", first_line("../../agnos/VERSION")), pin_of("../../agnos"),
+      num(size_of(kernel_path())), hash_with(t_sha, kernel_path(), 64));
+    doc_line(doc, "/EFI/BOOT/BOOTX64.EFI", cat("gnoboot ", first_line("../../gnoboot/VERSION")), pin_of("../../gnoboot"),
+      num(size_of(gnoboot_path())), hash_with(t_sha, gnoboot_path(), 64));
+    return doc;
+}
+
+# The contents list ships in the image as /etc/agnos-image.txt and beside it as a file.
+fn doc_finish(doc) {
+    var s = str_builder_build(doc);
+    if (file_write_all(out("agnos-x86_64.manifest.txt"), str_data(s), str_len(s)) != str_len(s)) { die("could not write the manifest"); }
+    if (file_write_all(out("rootfs/etc/agnos-image.txt"), str_data(s), str_len(s)) != str_len(s)) { die("could not write /etc/agnos-image.txt"); }
+    return 0;
+}
+
+# --- stage 2: filesystem images ----------------------------------------------------------------
+
+fn make_sized(path, mib) {
+    var a = argv1(t_truncate);
+    vec_push(a, "-s");
+    vec_push(a, cat(num(mib), "M"));
+    vec_push(a, path);
+    must(a, "truncate");
+    return 0;
+}
+
+fn chown_line(sb, path) {
+    str_builder_add_cstr(sb, "sif "); str_builder_add_cstr(sb, path); str_builder_add_cstr(sb, " uid 0\n");
+    str_builder_add_cstr(sb, "sif "); str_builder_add_cstr(sb, path); str_builder_add_cstr(sb, " gid 0\n");
+    return 0;
+}
+
+fn chown_tree(sb, rel) {
+    var ents = dir_list(str_from(out(cat("rootfs", rel))));
+    var i = 0;
+    while (i < vec_len(ents)) {
+        var name = str_data(vec_get(ents, i));
+        var p = cat3(rel, "/", name);
+        chown_line(sb, p);
+        if (is_real_dir(out(cat("rootfs", p))) == 1) { chown_tree(sb, p); }
+        i = i + 1;
+    }
+    return 0;
+}
+
+# is_dir follows symlinks; the kriya links must not be walked into.
+fn is_real_dir(path) {
+    var b[16];
+    if (sys_readlink(path, &b, 16) >= 0) { return 0; }
+    return is_dir(str_from(path));
+}
+
+fn debugfs_read(img, cmd) {
+    var a = argv1(t_debugfs);
+    vec_push(a, "-R");
+    vec_push(a, cmd);
+    vec_push(a, img);
+    return must(a, "debugfs");
+}
+
+fn build_root_image(root_mib) {
+    var img = out("rootfs.ext4");
+    remove_out("rootfs.ext4");
+    make_sized(img, root_mib);
+    # lazy init off: the tables must be real zeroes, because no Linux mount will finish them later
+    # (install-media.sh does the same, for the same reason).
+    var a = argv1(t_mkext4);
+    vec_push(a, "-F");
+    vec_push(a, "-q");
+    vec_push(a, "-L");
+    vec_push(a, iso_root_label());
+    vec_push(a, "-E");
+    vec_push(a, "lazy_itable_init=0,lazy_journal_init=0");
+    vec_push(a, "-d");
+    vec_push(a, out("rootfs"));
+    vec_push(a, img);
+    must(a, "mkfs.ext4");
+
+    # mkfs.ext4 -d copies the builder's uid and gid into the image. Set every inode to root's.
+    var sb = str_builder_new();
+    chown_line(sb, "/");
+    chown_tree(sb, "");
+    var s = str_builder_build(sb);
+    file_write_all(out("owner.debugfs"), str_data(s), str_len(s));
+    var d = argv1(t_debugfs);
+    vec_push(d, "-w");
+    vec_push(d, "-f");
+    vec_push(d, out("owner.debugfs"));
+    vec_push(d, img);
+    must(d, "debugfs");
+    # debugfs exits 0 even when a command fails, so ask for the result.
+    if (strstr(debugfs_read(img, "stat /bin/agnsh"), "User:     0   Group:     0") < 0) { die("/bin/agnsh is not owned by root in the rootfs image"); }
+
+    # e2fsck -n exits 0 on a filesystem that is consistent but not marked clean; check both.
+    var f = argv1(t_e2fsck);
+    vec_push(f, "-f");
+    vec_push(f, "-n");
+    vec_push(f, img);
+    must(f, "e2fsck");
+    var h = argv1(t_dumpe2fs);
+    vec_push(h, "-h");
+    vec_push(h, img);
+    if (strstr(must(h, "dumpe2fs"), "Filesystem state:         clean") < 0) { die("the rootfs image is not marked clean"); }
+    row("made", "rootfs", cat(num(root_mib), " MiB ext4, label agnos-fs"));
+    return 0;
+}
+
+fn build_esp_image() {
+    var img = out("esp.fat");
+    remove_out("esp.fat");
+    make_sized(img, iso_esp_mib());
+    var a = argv1(t_mkfat);
+    vec_push(a, "-F");
+    vec_push(a, "32");
+    vec_push(a, "-n");
+    vec_push(a, iso_esp_label());
+    vec_push(a, img);
+    must(a, "mkfs.fat");
+    var m = argv1(t_mmd);
+    vec_push(m, "-i");
+    vec_push(m, img);
+    vec_push(m, "::EFI");
+    vec_push(m, "::EFI/BOOT");
+    vec_push(m, "::boot");
+    must(m, "mmd");
+    esp_copy(img, gnoboot_path(), "::EFI/BOOT/BOOTX64.EFI");
+    esp_copy(img, kernel_path(), "::boot/agnos");
+    row("made", "ESP", cat(num(iso_esp_mib()), " MiB FAT32, label AGNOSBOOT"));
+    return 0;
+}
+
+fn esp_copy(img, from, to) {
+    var a = argv1(t_mcopy);
+    vec_push(a, "-i");
+    vec_push(a, img);
+    vec_push(a, from);
+    vec_push(a, to);
+    must(a, "mcopy");
+    return 0;
+}
+
+# --- stage 3: one GPT disk image ---------------------------------------------------------------
+
+fn place(part, img, at_mib) {
+    var a = argv1(t_dd);
+    vec_push(a, cat("if=", part));
+    vec_push(a, cat("of=", img));
+    vec_push(a, "bs=1M");
+    vec_push(a, cat("seek=", num(at_mib)));
+    vec_push(a, "conv=notrunc,sparse");
+    vec_push(a, "status=none");
+    must(a, "dd");
+    return 0;
+}
+
+fn build_disk(root_mib) {
+    var img = out("agnos-x86_64.img");
+    make_sized(img, iso_total_mib(root_mib));
+    var a = argv1(t_sgdisk);
+    vec_push(a, "--clear");
+    vec_push(a, cat(cat3("--new=1:", num(iso_mib_to_sector(ISO_ESP_START_MIB)), ":"), num(iso_last_sector(ISO_ESP_START_MIB, iso_esp_mib()))));
+    vec_push(a, "--typecode=1:ef00");
+    vec_push(a, "--change-name=1:AGNOS-BOOT");
+    vec_push(a, cat(cat3("--new=2:", num(iso_mib_to_sector(ISO_ROOT_START_MIB)), ":"), num(iso_last_sector(ISO_ROOT_START_MIB, root_mib))));
+    vec_push(a, "--typecode=2:8300");
+    vec_push(a, "--change-name=2:agnos-fs");
+    vec_push(a, img);
+    must(a, "sgdisk");
+    place(out("esp.fat"), img, ISO_ESP_START_MIB);
+    place(out("rootfs.ext4"), img, ISO_ROOT_START_MIB);
+    return 0;
+}
+
+# Read the finished image back through its partition offsets. What is checked is the file that
+# ships, not the pieces it was assembled from.
+fn verify_disk() {
+    var img = out("agnos-x86_64.img");
+    var a = argv1(t_sgdisk);
+    vec_push(a, "--verify");
+    vec_push(a, img);
+    if (strstr(must(a, "sgdisk --verify"), "No problems found") < 0) { die("sgdisk reports problems in the finished image"); }
+    mkdirs(out("check"));
+    var esp = cat(cat(img, "@@"), num(ISO_ESP_START_MIB * 1048576));
+    esp_copy(esp, "::boot/agnos", out("check/agnos"));
+    esp_copy(esp, "::EFI/BOOT/BOOTX64.EFI", out("check/BOOTX64.EFI"));
+    var fs = cat(cat(img, "?offset="), num(ISO_ROOT_START_MIB * 1048576));
+    debugfs_read(fs, cat("dump /bin/agnsh ", out("check/agnsh")));
+    if (same_file(out("check/agnos"), kernel_path()) != 1) { die("the kernel in the finished image differs from the build"); }
+    if (same_file(out("check/BOOTX64.EFI"), gnoboot_path()) != 1) { die("gnoboot in the finished image differs from the build"); }
+    if (same_file(out("check/agnsh"), out("rootfs/bin/agnsh")) != 1) { die("/bin/agnsh in the finished image differs from the build"); }
+    remove_out("check");
+    remove_out("esp.fat");
+    remove_out("rootfs.ext4");
+    remove_out("owner.debugfs");
+    row("checked", "image", "partition table, kernel, gnoboot and /bin/agnsh read back identical");
+    return 0;
+}
+
+fn write_checksum() {
+    var h = hash_with(t_sha, out("agnos-x86_64.img"), 64);
+    var line = cat(h, "  agnos-x86_64.img\n");
+    if (file_write_all(out("agnos-x86_64.img.sha256"), line, strlen(line)) != strlen(line)) { die("could not write the checksum"); }
+    println("");
+    println(out("agnos-x86_64.img"));
+    prints("  ");
+    prints(num(size_of(out("agnos-x86_64.img")) / 1048576));
+    println(" MiB (sparse)");
+    prints("  sha256 ");
+    println(h);
+    return 0;
+}
+
+# --- stage 4: boot it --------------------------------------------------------------------------
+
+fn first_existing(a, b, c) {
+    if (file_exists(a) == 1) { return a; }
+    if (file_exists(b) == 1) { return b; }
+    if (file_exists(c) == 1) { return c; }
+    return 0;
+}
+
+fn qemu_args(code, vars, img, log) {
+    var a = argv1(t_qemu);
+    vec_push(a, "-machine");   vec_push(a, "q35");
+    vec_push(a, "-m");         vec_push(a, "512M");
+    vec_push(a, "-cpu");       vec_push(a, "max");
+    vec_push(a, "-drive");     vec_push(a, cat("if=pflash,format=raw,readonly=on,file=", code));
+    vec_push(a, "-drive");     vec_push(a, cat("if=pflash,format=raw,file=", vars));
+    # snapshot=on: the guest's writes are thrown away, so the image still matches its checksum.
+    vec_push(a, "-drive");     vec_push(a, cat3("file=", img, ",format=raw,if=none,id=disk0,snapshot=on"));
+    vec_push(a, "-device");    vec_push(a, "nvme,drive=disk0,serial=AGNOS-IMAGE");
+    vec_push(a, "-serial");    vec_push(a, cat("file:", log));
+    vec_push(a, "-display");   vec_push(a, "none");
+    vec_push(a, "-no-reboot");
+    return a;
+}
+
+fn expect(log, marker, want, what) {
+    var got = 0;
+    if (strstr(log, marker) >= 0) { got = 1; }
+    if (got == want) { row("PASS", "boot", what); return 0; }
+    row("FAIL", "boot", what);
+    return 1;
+}
+
+# Read the serial log as a cstr. NULs on the line would end the string early, so they become spaces.
+fn read_log(path, buf, cap) {
+    var n = file_read_all(path, buf, cap - 1);
+    if (n < 0) { n = 0; }
+    var i = 0;
+    while (i < n) { if (load8(buf + i) == 0) { store8(buf + i, 32); } i = i + 1; }
+    store8(buf + n, 0);
+    return n;
+}
+
+# QEMU never exits by itself. Start it, watch the serial log until the shell prompt (or the kernel's
+# emergency shell) shows up or the time runs out, then stop it. The guest's disk writes are thrown
+# away, so there is nothing for a clean shutdown to save.
+fn run_qemu(args, log, buf, cap, limit_ms) {
+    var n = vec_len(args);
+    var av = alloc((n + 1) * 8);
+    var i = 0;
+    while (i < n) { store64(av + i * 8, vec_get(args, i)); i = i + 1; }
+    store64(av + n * 8, 0);
+    var ev = alloc(8);
+    store64(ev, 0);
+    file_write_all(log, "", 0);
+    var pid = sys_fork();
+    if (pid < 0) { die("could not start QEMU"); }
+    if (pid == 0) {
+        sys_prctl(1, SIGKILL, 0, 0, 0);         # PR_SET_PDEATHSIG: never outlive this program
+        sys_execve(vec_get(args, 0), av, ev);
+        sys_exit(127);
+    }
+    var st[8];
+    var waited = 0;
+    var gone = 0;
+    while (waited < limit_ms) {
+        sleep_ms(250);
+        waited = waited + 250;
+        read_log(log, buf, cap);
+        if (strstr(buf, "[ASSIST] >") >= 0) { break; }
+        if (strstr(buf, "kybernet: emergency shell") >= 0) { break; }
+        if (sys_waitpid(pid, &st, 1) == pid) { gone = 1; break; }       # 1 = WNOHANG
+    }
+    if (gone == 0) { sys_kill(pid, SIGKILL); sys_waitpid(pid, &st, 0); }
+    return read_log(log, buf, cap);
+}
+
+# One attempt. A boot where no kernel starts is a failure: gnoboot before 0.10.0 could stop at
+# "fail @ EBS" on a good image, and 0.10.0 fixed that.
+fn boot_image() {
+    println("");
+    println("=== Booting the image under OVMF ===");
+    var img = out("agnos-x86_64.img");
+    if (file_exists(img) != 1) { die(cat("no image at ", img)); }
+    var code = first_existing("/usr/share/edk2/x64/OVMF_CODE.4m.fd", "/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd");
+    var vsrc = first_existing("/usr/share/edk2/x64/OVMF_VARS.4m.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd", "/usr/share/OVMF/OVMF_VARS.fd");
+    if (code == 0 || vsrc == 0) { die("OVMF firmware not found"); }
+    var cap = 4194304;
+    var log = alloc(cap);
+    var c = argv1(t_cp);
+    vec_push(c, "--no-preserve=mode");
+    vec_push(c, vsrc);
+    vec_push(c, out("ovmf-vars.fd"));
+    must(c, "copying OVMF's variable store");
+    run_qemu(qemu_args(code, out("ovmf-vars.fd"), img, out("boot.log")), out("boot.log"), log, cap, 90000);
+    remove_out("ovmf-vars.fd");
+    if (strstr(log, "AGNOS kernel v") < 0) { die(cat("no kernel started; see ", out("boot.log"))); }
+    var bad = 0;
+    bad = bad + expect(log, cat("AGNOS kernel v", first_line("../../agnos/VERSION")), 1, "the kernel in the image started");
+    bad = bad + expect(log, "ext2: mounted", 1, "it mounted the rootfs");
+    bad = bad + expect(log, "kybernet: exec /bin/agnsh", 1, "its init went to run /bin/agnsh");
+    bad = bad + expect(log, "kybernet: emergency shell", 0, "it did not fall back to the kernel's emergency shell");
+    bad = bad + expect(log, "agnoshi ", 1, "agnsh printed its banner from ring 3");
+    if (bad != 0) { die(cat("boot check failed; see ", out("boot.log"))); }
+    return 0;
+}
+
+# --- CLI ---------------------------------------------------------------------------------------
+
+fn usage() {
+    println("Usage: iso [--check] [--boot | --boot-only] [--out DIR] [--rootfs-mib N]");
+    println("");
+    println("  --check          Resolve the kernel, gnoboot and every tool; build nothing");
+    println("  --boot           After building, boot the image under OVMF to the agnsh banner");
+    println("  --boot-only      Boot the image already in --out; build nothing");
+    println("  --out DIR        Output directory (default build/image)");
+    println("  --rootfs-mib N   Rootfs partition size in MiB, 128 to 25600 (default 1024)");
+    println("  -h, --help       Show this help");
+    println("");
+    println("Run it from agnosticos/scripts, with the sibling repos checked out beside agnosticos.");
+    return 0;
+}
+
+fn next_arg(i, flag) {
+    if (i + 1 >= argc()) { die(cat(flag, " needs a value")); }
+    return argv(i + 1);
+}
+
+fn parse_args() {
+    args_init();
+    opt_out = "build/image";
+    opt_root_mib = ISO_ROOT_MIB_DEF;
+    var i = 1;
+    while (i < argc()) {
+        var a = argv(i);
+        if (streq(a, "-h") == 1 || streq(a, "--help") == 1) { usage(); sys_exit(0); }
+        elif (streq(a, "--check") == 1) { opt_check = 1; }
+        elif (streq(a, "--boot") == 1) { opt_boot = 1; }
+        elif (streq(a, "--boot-only") == 1) { opt_boot_only = 1; }
+        elif (streq(a, "--out") == 1) { opt_out = next_arg(i, a); i = i + 1; }
+        elif (streq(a, "--rootfs-mib") == 1) {
+            opt_root_mib = iso_parse_uint(next_arg(i, a));
+            if (iso_root_mib_ok(opt_root_mib) != 1) { die("--rootfs-mib must be a number from 128 to 25600"); }
+            i = i + 1;
+        }
+        else { prints("iso: unknown option "); println(a); usage(); sys_exit(1); }
+        i = i + 1;
+    }
+    return 0;
+}
+
+fn main(): i64 {
+    alloc_init();
+    parse_args();
+    var p = getenv("PATH");
+    var h = getenv("HOME");
+    if (p == 0 || h == 0) { die("PATH and HOME must be set"); }
+    env_path = cat("PATH=", p);
+    env_home = cat("HOME=", h);
+    if (file_exists("src/iso_plan.cyr") != 1) { die("run this from agnosticos/scripts"); }
+
+    var tools = iso_manifest();
+    var verbs = iso_kriya_verbs();
+    if (opt_boot_only == 1) {
+        resolve_host_tools();
+        if (missing != 0) { die("a required host tool is missing"); }
+        prepare_out();
+        return boot_image();
+    }
+    resolve(tools, verbs);
+    if (opt_check == 1) {
+        println("");
+        println("Everything the image needs is here.");
+        return 0;
+    }
+    prepare_out();
+    var doc = doc_start();
+    build_rootfs(tools, verbs, doc);
+    doc_finish(doc);
+    println("");
+    println("=== Assembling the image ===");
+    build_root_image(opt_root_mib);
+    build_esp_image();
+    build_disk(opt_root_mib);
+    verify_disk();
+    write_checksum();
+    if (opt_boot == 1) { return boot_image(); }
+    return 0;
+}
+
+fn _entry(): i64 { var r = main(); syscall(SYS_EXIT, r); return 0; }
+_entry();

@@ -43,8 +43,8 @@ the `FROM scratch` container — no VM.
 
 AGNOS installs from the **ISO `.img` / `.iso`** cut by `scripts/src/iso.cyr`
 (gnoboot + agnos kernel + ext4 rootfs — see
-[`../docs/development/iso-stage4-plan.md`](../docs/development/iso-stage4-plan.md); `iso.cyr` is
-planned and not yet written), not from a container. `agnova` (the native installer) is the server-stage
+[`../docs/development/distribution.md`](../docs/development/distribution.md); the
+image boots under OVMF but is not yet published), not from a container. `agnova` (the native installer) is the server-stage
 successor. So there is **no `Dockerfile.installer`** — that role is the ISO.
 
 ## Later (deferred)

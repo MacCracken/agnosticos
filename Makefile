@@ -24,7 +24,7 @@ YELLOW := \033[33m
 RED := \033[31m
 NC := \033[0m
 
-.PHONY: all help check boot boot-test boot-iso iso-check scripts clean version
+.PHONY: all help check boot boot-test iso boot-iso iso-check scripts iso-tool clean version
 
 all: help
 
@@ -34,8 +34,9 @@ help:
 	@echo "$(GREEN)Boot targets:$(NC)"
 	@echo "  $(YELLOW)boot$(NC)          - Direct boot AGNOS kernel in QEMU"
 	@echo "  $(YELLOW)boot-test$(NC)     - Boot + validate serial output"
-	@echo "  $(YELLOW)iso-check$(NC)     - Verify all ISO components are present"
-	@echo "  $(YELLOW)boot-iso$(NC)      - Build bootable ISO (not yet implemented)"
+	@echo "  $(YELLOW)iso-check$(NC)     - Check that everything the disk image needs is here"
+	@echo "  $(YELLOW)iso$(NC)           - Build the disk image (scripts/build/image/agnos-x86_64.img)"
+	@echo "  $(YELLOW)boot-iso$(NC)      - Build the disk image and boot it under OVMF"
 	@echo ""
 	@echo "$(GREEN)Build targets:$(NC)"
 	@echo "  $(YELLOW)scripts$(NC)       - Build Cyrius boot scripts"
@@ -74,14 +75,17 @@ boot-test: scripts
 	@echo "$(BLUE)Boot + validate...$(NC)"
 	cd scripts && ./build/boot --test --kernel $(CURDIR)/$(AGNOS_REPO)/build/agnos
 
-iso-check: scripts
-	@echo "$(BLUE)Checking ISO components...$(NC)"
-	cd scripts && ./build/boot --iso-check
+iso-tool:
+	cd scripts && mkdir -p build && $(CYRIUS) build src/iso.cyr build/iso
 
-boot-iso: iso-check
-	@echo "$(RED)ISO assembly not yet implemented$(NC)"
-	@echo "Run 'make iso-check' to see component readiness."
-	@exit 1
+iso-check: iso-tool
+	cd scripts && ./build/iso --check
+
+iso: iso-tool
+	cd scripts && ./build/iso
+
+boot-iso: iso-tool
+	cd scripts && ./build/iso --boot
 
 # Version info
 version:

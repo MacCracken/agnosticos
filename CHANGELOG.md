@@ -7,6 +7,98 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — the ML arc: rupantara 0.7.x reaches attn11 and anukūlana, and anukūlana runs llama (2026-12-15)
+
+- **rupantara 0.7.1** completes its 0.7.x. It runs the llama-class block (RMSNorm, RoPE at any base,
+  SwiGLU, an untied head, QK-norm, the gate) from an extended config descriptor, ahead of the post-1.0
+  slot its roadmap had given it.
+- **attn11 1.18.2** re-folds its modern-block forward onto rupantara's leaves.
+  - Every output is byte-identical to 1.18.1: a 72-artifact golden comparison, with four mutants
+    each caught.
+  - `test_rupantara_parity` now holds rupantara's whole forward to attn11's in 8 modern
+    configurations.
+- **anukūlana 1.7.0** moves onto rupantara 0.7.1 and its public layout names.
+  - All 14 real-checkpoint commands match 1.6.2 on GPT-2.
+  - The tula files it writes differ only in the version they record.
+- **anukūlana 1.8.0** imports the llama architecture through both doors (`llama`, `llama-gguf`,
+  `llama-cross`, `llama-oracle`).
+  - On SmolLM2-135M and TinyLlama-1.1B the forward matches HF's to f64 round-off when HF computes
+    in float64 throughout (6.1e-14 / 1.9e-13), and argmax is exact against HF in float32.
+  - The safetensors and GGUF imports are bit-identical, with the GGUF from llama.cpp's own
+    converter, so anukūlana's RoPE permutation is checked against llama.cpp's.
+- **anukūlana 1.8.1** adds quantized llama GGUF, LoRA / QLoRA over llama, and persistence.
+  - Every quantized llama GGUF imports with 0 params differing from ggml's own dequantization.
+  - The head adapter adapts over SmolLM2 and TinyLlama, frozen and NF4.
+  - Every converted llama file reloads bit-identical to its direct import.
+- **akshara 1.3.3** runs SmolLM2's tokenizer. It adds
+  `gpt2_tok_encode_digits` (HF's individual-digit split) and `gpt2_tok_load_partial` (a
+  vocabulary missing some byte tokens). HF tokenizers matches it on a 2,077-case fixture, and
+  nothing GPT-2 does changes.
+- **anukūlana 1.8.2** adds `llama-text` on akshara 1.3.3, reproducing HF's greedy SmolLM2
+  continuations id for id through both doors. It closes anukūlana's planned 1.8.x bites; GPT-2's
+  14 real-checkpoint outputs are unchanged.
+  - **transformers 5.27.1's `AutoTokenizer` drops SmolLM2's `Digits` step**, so both oracles
+    take their ids from HF tokenizers on `tokenizer.json`.
+- **anukūlana 1.8.3, the dependency catch-up:** tula 1.6.1 → 1.13.0 and sigil 3.13.15 →
+  3.14.6, the newest sigil on cyrius 6.7.18 (3.14.7 needs 6.7.21).
+  - **Nothing changes in what it produces:** outputs and written files are byte-identical.
+  - **Signed writes and verified loads are 2.6–3.8× faster** on sigil's SHA-512: GPT-2's
+    `convert` 78.1 → 20.5 s.
+- **Docs:**
+  - `ml-ai-handoff.md`, `ml-landscape-review.md` and the `shared-crates.md` rows for rupantara,
+    attn11 and anukūlana are updated (anukūlana to 1.8.3), and akshara's rows in the handoff
+    and `applications/libs/README.md` to 1.3.3.
+  - The handoff's note on `path` overrides is corrected: since cyrius 6.7.6 a `path` is used only
+    under `CYRIUS_LOCAL=1`, so a default local build compiles the declared tags.
+
+### Added — an ML/AI field review (2026-12-12)
+
+- **`docs/development/ml-landscape-review.md`**: what the ML family has built, set against what is open on each repo's roadmap and what the field did from mid-2025 to December 2026, mapped onto the existing lanes with a recommended order. It comes from reading 20 ML-family repos (claims checked with source greps) and five web-research tracks: architectures; training and post-training; efficiency and quantization; generative and speech; trust, retrieval and classical ML. Items resting on one secondary source are marked.
+- **Six gaps no roadmap held:**
+  - akshara cannot load a pretrained vocabulary, so anukūlana's imports produce logits but no text;
+  - attn11 and rupantara lack RMSNorm, SwiGLU, QK-norm and gated attention;
+  - mneme, daimon and hoosh all wait on a sovereign embedder and an ANN index;
+  - no speech recognition exists anywhere;
+  - decoding is greedy or temperature-only, with no grammar-constrained output;
+  - tarka's policy is a bigram.
+- **The review's second item landed the same day: attn11 1.18.0 and 1.18.1** ship all five of the modern block's pieces (RMSNorm, QK-norm, gated attention, SwiGLU, the untied head) and measure them (attn11 X050–X052): all five −6.8 % held-out under Adam and −3.4 % under Muon at 52 K parameters. `ml-ai-handoff.md` and `planning/shared-crates.md` carry 1.18.1. The rupantara extraction issue is filed in both repos; it asks for the descriptor fields in rupantara's 0.7.x.
+- **The review's first item shipped the same day: akshara 1.3.2** loads GPT-2's pretrained vocabulary, and anukūlana 1.6.2's `gpt2-text` uses it for text in, text out, matching HF transformers' greedy output id for id. `ml-ai-handoff.md`, `applications/libs/README.md` and `planning/shared-crates.md` carry akshara 1.3.2 and anukūlana 1.6.2. The handoff also records that the staged GPT-2 GGUFs carry no tokenizer metadata, which anukūlana's text-in/out wiring has to work around.
+- **Corrections:** `generative-paradigms.md` listed GRPO as research-watch, but tarka has had it since 0.3.0. `ml-ai-handoff.md` points at the review, adds the six gaps to its pick-up list, and records prajna at 1.0.3. The planning ledger's ML/AI row carries the pointer.
+
+### Added — `iso.cyr`: the disk image builds, and boots under OVMF to `agnsh` (2026-12-10)
+
+- **`scripts/src/iso.cyr`** builds `agnos-x86_64.img` (GPT, FAT32 ESP with gnoboot 0.9.0 and agnos 1.57.19, writable ext4 rootfs), its SHA256 and a contents list, without root or a mount. Every tool in `/bin` is compiled for agnos during the run, at its own repo's pin. `--boot` boots the result under OVMF and checks that the shell started. Build and boot take 27 s.
+- **What was checked.** Beyond the automated boot check, commands were typed into the booted image: each of the 16 tools answered a command (for most, only `--version` or `--help`), and a file written there survived `poweroff` and a second boot. An image with `/bin/agnsh` removed fails the check, and a tool that does not compile stops the build with the compiler's errors. **Not checked: real hardware.**
+- **`scripts/src/iso_plan.cyr`** holds the manifest, the layout and the input checks; **`scripts/tests/iso.tcyr`** (43 assertions) covers them and fails if `install-media.sh` and the image layout drift apart. CI builds `iso.cyr` and runs the suite.
+- **`Makefile`**: new `make iso`; `make boot-iso` builds and boots the image instead of failing with "not yet implemented"; `make iso-check` runs the image's own resolver instead of `boot --iso-check`.
+- **Manifest changes, from what the programs do:** `klug` added; `nous` dropped (ark compiles it in, and its own program is a self-check); `phylax` enters at 1.3.4, the first version that builds for agnos (1.4.0 is the first that detects the EICAR test file). `aegis` and `kavach` ship (operator decision), but their programs are placeholders. These and the missing CA bundle are in `distribution.md`'s open list.
+- **Rebuilt from published releases** the same day, after the fixes the first image led to were tagged: phylax 1.4.0, nous 1.7.5 and ark 1.5.4 (also takumi 1.1.6, sankoch 2.10.1 and agnova 0.7.3, whose programs are not in the image). Each tool's source was compared with its published tag and matches. The image passes the same boot check, and in it `ark status` reports real counts and `phylax` detects the EICAR file and reports an unreadable file as an error. **Found in the same run:** the kernel cannot write a file over 4,243,456 bytes, and deleting a file the image shipped loses its space until `e2fsck` (`distribution.md`). The registries carry the new versions.
+- **The boot check makes one attempt** (2026-12-11). It used to retry up to three times because the loader sometimes stopped at `fail @ EBS`. That was a gnoboot bug, fixed in 0.10.0; with it, 20 of 20 single attempts pass.
+- `distribution.md`, `roadmap.md`, `docs/installation/README.md`, `scripts/README.md`, `docker/README.md`, `README.md` and `CLAUDE.md` updated to match.
+
+### Added — the self-build loop on the roadmap (2026-12-10)
+
+- **`roadmap.md`: "fix AGNOS on AGNOS" is the milestone after the image base** (operator decision): edit the kernel, build it, install it with `ark` and reboot into it, all on AGNOS. It is the kernel-only version of the ark v2 path's self-host goal, which now follows it. The section lists each step, what is missing and who owns it. It is rung 3 of the ship ladder; the rungs after it move down one.
+- **Measured for it: agnos compiled its own kernel.** On agnos 1.57.19 in QEMU (KVM, 4 GB), from a scratch copy of the image, a patched `cycc` 6.7.18 built the whole 1.57.19 kernel in 3.9 s (1.1 s on the host), byte-identical to the published `agnos-x86_64` (2,733,632 bytes). Unpatched, `cycc` stops at `cannot map the 246 MiB compiler arena`. The patch is two small blocks and was made on a scratch copy only.
+- **Filed, one issue each:** cyrius (the compiler's memory request on agnos, with the tested patch), agnos (the boot partition is read-only, so `ark` cannot install a kernel) and gnoboot (one kernel path and no way back, with a proposal for a trial boot).
+- **Two of the steps are built (2026-12-11).** gnoboot 0.10.0, released, starts a new kernel once and goes back to the old one; agnos 1.57.20, not released yet, can install one (`boot_kernel`#116) and confirms it when it comes up. Checked on the disk image under OVMF with both: a good new kernel became the default, one that hung was set aside and the next boot was the previous kernel, and files over 4 MiB copy and delete cleanly. Nothing has run on hardware.
+- `planning/ark-v2-sovereignty-path.md`: a dated note on the new order and on the kernel gaps that have closed since June.
+
+### Changed — repo cleanup, the last 6.6.2 pins, and the roadmap / ISO / AI-ML / desktop plans brought current (2026-12-10)
+
+- **Repo root cleaned, nothing deleted.** The 17 root captures were promoted into `docs/development/prior-art/` under dated names: the 1.56.53, 1.56.60, 1.57.0 and 1.57.1 burn captures (`kernel-*-iron-*.txt`), the eleven 2026-08-14 → 08-22 desktop-burn captures (`desktop-*-iron-08xx.txt`, formerly `ae*.txt`, `opacity.txt`, `klug.txt`) and the Linux-side HDMI-audio playback reference (`hdmi-audio-linux-*`). Citations in `iron-nuc-zen-log.md` and `state.md` now link the new paths (agnos's `state.md` and CHANGELOG still cite `agnosticos/basictests.txt`). Five uncatalogued burn photos moved from a root `iron-nuc-zen-photos/` into `docs/development/iron-nuc-zen-photos/`. The root keeps only `vbios.rom` (docs cite it at that path), the scratch `shift.cyr` and the generated `ifran.db`, all gitignored.
+- **The boot pipeline moved from cyrius 6.4.17 to 6.7.18.** 6.4.17 was no longer installed locally, so `scripts/` could not build here. `boot.cyr` and `read-boot-log.cyr` build, the suite passes, and `boot.cyr` is warning-free after its duplicate `file_exists` was removed (since cyrius 6.6.20 a redefined fn binds every call, the stdlib's own included, to the last definition; the two were equivalent). `--status` reads `cycc` instead of the retired `cc5` and lists `agnodrm` in place of `agnosys`. `CLAUDE.md`, `scripts/README.md` and `state.md` updated to match.
+- **The last eight repos on cyrius 6.6.2 moved to 6.7.18** (each baselined at 6.6.2 first; every check compared by count; dep tags moved to the newest published tags in the same edit). Patch releases, dated 2026-12-10 and published (checked against the GitHub tags; gpumm is a local testing item with no repo, so it is not released): **agnova 0.7.2**, **bazaar 1.0.7** (lockstep with zugot 1.0.7, as its release workflow requires), **cyim-lsp 1.5.5**, **gpumm 0.2.1**, **mishran 0.5.8**, **prajna 1.0.3**, **shakti 0.7.3**, **takumi 1.1.3**. takumi's baseline-red build is fixed (879 tests pass; its integration script's only failure is an optional sweep of the local zugot checkout, 538 recipes against a floor of 539, which an older takumi binary reproduces). Downstream, **cyim** moved to cyim-lsp 1.5.5 and **jalwa** to mishran 0.5.8, every check matching its baseline: **cyim 1.13.2** and **jalwa 1.5.2**, both published. **shakti 0.7.4** (published) follows 0.7.3 with security repairs: `-p` is root-only (any user could point the setuid binary at another root-owned policy file and run commands as root), `include_dir` must be absolute, and a policy with an unknown key or section or a wrongly typed value is refused instead of partly read — breaking, so keep a root shell open when upgrading. Findings carried in those repos' CHANGELOGs: shakti 0.7.3 picks up two stdlib PAM fixes that change real login behaviour (CYRIUS-2026-0029, -0050 — re-test on a host with `unix_chkpwd`); prajna's demo M5 losses moved in the fourth significant figure from the stdlib's more accurate `tanh` (cyrius 6.6.13), proven by control builds; takumi had a real off-by-one in an error write. Registries synced; every local repo now pins 6.7.18.
+- **Roadmap reviewed against the live repos.** The dated ship ladder is replaced by an undated, rung-gated one (a distributable image → the owed iron burn → founder daily use → closed beta → public beta → GA). The ISO item carries its current status and open decisions; the disk-image assembler is marked prototyped (agnova's `native-file` backend); ark v2's nous half is partial (nous 1.7.2/1.7.3); R2 is dropped (no live script references `recipes/`); the GPU pointer says 1.56.x is closed; the desktop's dangling "channel band" pointer is fixed; public-face dates are unset.
+- **`distribution.md` is the single ISO doc.** New: PID 1 is the kernel's own init exec'ing a hard-coded `/bin/agnsh` (agnos `kernel/user/init.cyr`) — so the kybernet binary and argonaut leave the T0 manifest; `cyim-lsp` is compiled into cyim, not a rootfs file; `shakti` is not applicable on agnos today (no uid model); owl and sit still need `--agnos` builds; `--iso-check`'s READY is a host-artifact inventory, not ISO readiness; the initrd location re-verified at agnos 1.57.19. Open: ext4 through host `mkfs.ext4` vs agnova's in-process ext2 writer. `iso-pipeline.md`, `iso-stage4-plan.md` and `summer-2026-arc.md` carry HISTORICAL banners, and their links in `scripts/README.md`, `docker/README.md` and the installation docs point at `distribution.md`.
+- **`README.md`**: badges (agnos 1.57.19, Cyrius 6.7.18), the unburned span to 1.57.19, GA undated, and the quick start no longer advertises `--status` / `make boot-test` as ways to boot (agnos boots through gnoboot + OVMF; see agnos's `scripts/smoke/`). `docs/installation/README.md`: RISC-V slotted for cyrius v6.8.x/v6.9.x.
+- **AI/ML plans** (`ml-ai-handoff.md` and twelve `planning/` docs) rewritten against the live repos after the 2026-11 release wave: current versions; shipped plans marked historical (ml-product-mining, type3-weight-import, ifran-port); multimodal's contradictions removed (conv, the sight proof and STFT have shipped; cross-attention is the one unopened item); murti's int-SIMD gate removed; tanur's substrate is dhancha → setu → aethersafha; the talk loop gains speech synthesis (hoosh 2.12.2); an unsourced Pi 5 throughput figure withdrawn; dep-tag drift after the wave noted. `planning/README.md` and `shared-crates.md` rows updated.
+- **Desktop plans**: this repo's `planning/desktop-arc-handoff.md` is now a pointer stub to aethersafha's live docs (keeping its instrument lesson and gotchas verbatim); `native-display-protocol.md` and `shared-buffer-present.md` carry dated status banners (`anu` was the dropped working name for the `#97` channel band); `os/aethersafha.md` status rewritten. `state.md`'s desktop lines and `CLAUDE.md`'s aethersafha row corrected (the `#86` ceiling was re-measured at 16 on 2026-08-22; cyrius-doom vendors setu since 0.36.1 but has never run as a window over setu; client surfaces GPU-composited from 2026-08-07, every layer from 08-08). Staleness in aethersafha's own docs is reported, not edited — that arc owns them.
+- `planning/parallel-pki.md`: the DEF CON beat re-dated to August 2027.
+- **Operator rulings, recorded where each is decided:**
+  - **The image's rootfs is ext4**, built through host `mkfs.ext4` (N3 re-confirmed over agnova's in-process ext2 writer, which stays the server-stage assembler prototype) — `distribution.md`, `roadmap.md`, `docs/installation/README.md`, `doc-health.md`.
+  - **shakti is an agnos target**, on a privilege model where **users and agents have separate ids**. This supersedes the 2026-08-31 conclusion (agnos `issues/archived/2026-06-16-shakti-privilege-model-kernel-gap.md`) that shakti should be "Linux + aarch64 only; AGNOS N/A by architecture". Recorded at the top of `planning/identity-and-authorization-model.md` (with its Layer 3 "not via uid" line and open question 8 marked under review), in `distribution.md`'s T3 manifest, and in shakti's own `docs/development/roadmap.md` § 0.8.x and 0.7.3 notes. **Decided the same day: the ids are userland identities, sigil-rooted and enforced by kavach** — the agnos kernel gets no uid/gid model, `getuid` stays 0, and the identity plan's "multi-user via avatara overlay, not via uid" stands. The work is therefore shakti's: an agnos backend that elevates by kavach capability under the caller's user or agent id.
+
 ### Changed — article cleanup: six retired, the rest corrected and de-boasted (2026-12-10)
 
 The operator asked for an audit of the ledger articles and a review of the rest, with unnecessary and boastful articles removed, since the projects are no longer aiming at a speedy release. Four parallel reviewers read all 23 files in `docs/articles/` (about 70,000 words); their findings were spot-checked against the source files before anything changed (one claimed misattribution — the impetus quote — was wrong and discarded). Decisions were the operator's: delete six, keep the rest and edit them in place with a dated note, and lift the freeze on Port Ledger Volumes 1 and 2 for wording only. Three editors then worked on disjoint files; every edit was reviewed as a diff against a snapshot taken before the pass.
