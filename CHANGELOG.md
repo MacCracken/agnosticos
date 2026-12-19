@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — tara is a Cyrius library (2026-12-18)
+
+- **tara 2.0.0** is the port of the Rust crate 1.1.0, its last Rust release. Its page and its row in
+  `applications/libs/README.md` say so.
+
 ### Changed — the ML arc: rupantara 0.7.x reaches attn11 and anukūlana, and anukūlana runs llama (2026-12-15)
 
 - **rupantara 0.7.1** completes its 0.7.x. It runs the llama-class block (RMSNorm, RoPE at any base,
@@ -44,13 +49,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Nothing changes in what it produces:** outputs and written files are byte-identical.
   - **Signed writes and verified loads are 2.6–3.8× faster** on sigil's SHA-512: GPT-2's
     `convert` 78.1 → 20.5 s.
+- **anukūlana 1.10.0, quantization drift on text.** `gpt2-qgguf` / `llama-qgguf` gain
+  `--text`, which measures a quantized file on real prompts.
+  - **The quantizer matters as much as the bit width:** GPT-2's single-type gguf-py Q4_0 drifts
+    2.15 nats against Q4_K_M's 0.079.
+  - **The reference's own margin predicts the flips:** agreement at margins of 2 or more is 94 %
+    for GPT-2 and 100 % for SmolLM2. That is the first result for the landscape review's §8
+    direction 3.
 - **anukūlana 1.9.0, packed 4-bit `convert`:** Q4_0 and Q4_1 are kept packed on tula's
   INT4 and UINT4, with F16 scales and Q4_1's minimums, as Q8_0 has been since 1.6.1.
   - **About 6× smaller:** a Q4_0 GPT-2 converts to a 73.1 MB signed file instead of 497.8 MB.
   - **Still exact:** every reload is bit-identical to the GGUF import, for GPT-2 and SmolLM2.
 - **Docs:**
   - `ml-ai-handoff.md`, `ml-landscape-review.md` and the `shared-crates.md` rows for rupantara,
-    attn11 and anukūlana are updated (anukūlana to 1.9.0), and akshara's rows in the handoff
+    attn11 and anukūlana are updated (anukūlana to 1.10.0), and akshara's rows in the handoff
     and `applications/libs/README.md` to 1.3.3.
   - The handoff's note on `path` overrides is corrected: since cyrius 6.7.6 a `path` is used only
     under `CYRIUS_LOCAL=1`, so a default local build compiles the declared tags.
