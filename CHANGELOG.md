@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — vansh 0.1.0, the talk loop (2026-12-22)
+
+- **[vansh](https://github.com/MacCracken/vansh), the voice shell, has its first release.** It makes one of four
+  sounds, recognises it with a small network it trains in about 3.5 s at startup, and answers in words through shabda
+  and svara. There is no microphone yet, and it understands no speech.
+- Heard on archaemenid over HDMI. It chooses an output somebody can hear and says which, after a first try that played
+  to a muted analog card.
+
 ### Changed — rupantara 1.0.0 and its consumers (2026-12-22)
 
 - **The transformer-forward library is frozen at 1.0.0.** It moves from the planning registry to
