@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **attn11 1.19.1 and anukūlana 1.10.2** are on it, with every x86_64 output byte-identical to the release
   before. anukūlana 1.10.2 is also a security release: a signed model file's config could make `gpt2-load`
   read past a buffer, crash, or load wrong weights, and it now refuses all three.
+- **anukūlana 1.10.3** closes the unblocked items on its own roadmap. It refuses GGUF files with nested arrays
+  (which crashed it) or duplicate names, and model files that hold more blocks than they declare. No command
+  replaces its own input or the operator key any more. A head-adapter training step takes about 17.5 ms instead
+  of 20.5, with the same bits.
 
 ### Changed — the ML family released on cyrius 6.7.24 (2026-12-21)
 
