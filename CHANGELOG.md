@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — the ML family released on cyrius 6.7.24 (2026-12-21)
+
+- **Twelve releases:** tyche 1.2.3, rosnet 1.4.2, akshara 1.3.4, amuzesh 0.3.1, prajna 1.0.4, tentib 1.5.2,
+  tarka 1.6.1, attn11 1.19.0, tula 1.13.1, anukūlana 1.10.1, ifran 2.5.2 and rupantara 0.8.0. The registries
+  carry the new versions, and 115 repos remain on 6.7.18.
+- **aarch64 results move in their last bits**, because cyrius 6.7.21 made `f64_exp` more accurate there. x86_64
+  results do not change. rupantara re-blessed its aarch64 golden values, and tarka re-recorded its digests.
+
+### Fixed — license notices say version 3 only (2026-12-21)
+
+- **`LICENSE` said "or (at your option) any later version"** in this repo and 42 others whose license
+  is GPL-3.0-only. One sentence in each now reads "version 3 of the License only". No license
+  changed. This closes the notice mismatch noted in the 2026-09-27 sweep entry.
+- `stiva` is untouched: it is GPL-3.0-or-later, the one documented exception
+  (`docs/development/first-party/first-party-standards.md`), still to be reviewed.
+
+### Changed — ecosystem sweep: cyrius 6.7.x closed, agnos 1.57.20 tagged, five more ports (2026-12-21)
+
+- **Versions** synced to the local `VERSION` files: 29 cells in `applications/libs/README.md`, 2 in
+  `applications/binaries.md`, 3 in `planning/shared-crates.md`. No membership change.
+- **Ports.** bhava 3.0.0, tara, falak, kana and jyotish 2.0.0 are Cyrius libraries. The port path
+  counts 147 Cyrius and 35 Rust repos (142 and 39 on 2026-12-10), with no port in progress.
+- **The self-build loop** no longer waits on a release: cyrius 6.7.20 fixed the native compiler's
+  memory request, 6.7.22 and 6.7.23 added `chdir`#112 and `boot_kernel`#116, and agnos 1.57.20 is
+  tagged. `ark`'s kernel install and the native build program are what is left before a QEMU run.
+- **`state.md`** has the pin spread (127 repos on 6.7.18, 10 on 6.7.24) and agnos 1.58.0, cut
+  2026-12-21 for the burn, which closes the four kernel issues filed that day.
+- **`port-method.md`** records the output-buffer overflow that falak, jyotish and tara repaired:
+  falak 2.1.1, tara 2.1.2, and jyotish's next release.
+
 ### Changed — tara is a Cyrius library (2026-12-18)
 
 - **tara 2.0.0** is the port of the Rust crate 1.1.0, its last Rust release. Its page and its row in

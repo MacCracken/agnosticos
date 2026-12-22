@@ -430,10 +430,9 @@ These subsystems are still pending or in-flight (Rust authoritative):
 
 | Subsystem | Notes |
 |-----------|-------|
-| bhava | Rust 2.0.0 — emotion/sentiment port pending (Rust authoritative) |
 | seema | Edge fleet management — port pending; still `Cargo.toml` + all-Rust `src/`, no `cyrius.cyml` (Rust authoritative) |
 
-Recently shipped (no longer pending): phylax, shakti, hisab, **aegis** (1.0+, Cyrius-native, May 2026), **gnoboot** (sovereign UEFI bootloader, replaced GRUB at the 1.30.0 Path-C cut), **kriya** (coreutils-equivalent multi-tool, M5 grep+find+xargs closeout), **goonj** (acoustics — full Rust→Cyrius rewrite at 2.0.0, 2026-06-30, all 37 modules ported), **naad** (audio synthesis, Cyrius-native), **aethersafha** (Cyrius-native compositor — no longer a scaffold; hosted two client windows on iron 2026-08-03), **takumi** (build system — the Cyrius port reached parity and shipped 1.0+; `cyrius.cyml`, no `Cargo.toml`, and `rust-old/` is a historical reference rather than the authoritative tree). See the v1.0+ [library](applications/libs/README.md) and [binaries & tools](applications/binaries.md) registries for full status.
+Recently shipped (no longer pending): **bhava** (3.0.0, 2026-12-11), phylax, shakti, hisab, **aegis** (1.0+, Cyrius-native, May 2026), **gnoboot** (sovereign UEFI bootloader, replaced GRUB at the 1.30.0 Path-C cut), **kriya** (coreutils-equivalent multi-tool, M5 grep+find+xargs closeout), **goonj** (acoustics — full Rust→Cyrius rewrite at 2.0.0, 2026-06-30, all 37 modules ported), **naad** (audio synthesis, Cyrius-native), **aethersafha** (Cyrius-native compositor — no longer a scaffold; hosted two client windows on iron 2026-08-03), **takumi** (build system — the Cyrius port reached parity and shipped 1.0+; `cyrius.cyml`, no `Cargo.toml`, and `rust-old/` is a historical reference rather than the authoritative tree). See the v1.0+ [library](applications/libs/README.md) and [binaries & tools](applications/binaries.md) registries for full status.
 
 ## Design Decisions
 
