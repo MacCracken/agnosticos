@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — rupantara 1.0.0 and its consumers (2026-12-22)
+
+- **The transformer-forward library is frozen at 1.0.0.** It moves from the planning registry to
+  `docs/applications/libs/` (31 → 32 in Science & Knowledge, 97 libraries at v1.0+), with a page of its own.
+- Its release proof ran on the exact 1.0.0 bundle: attn11's and anukūlana's suites, and GPT-2, SmolLM2-135M
+  and TinyLlama-1.1B matching Hugging Face's argmax.
+- **attn11 1.19.1 and anukūlana 1.10.2** are on it, with every x86_64 output byte-identical to the release
+  before. anukūlana 1.10.2 is also a security release: a signed model file's config could make `gpt2-load`
+  read past a buffer, crash, or load wrong weights, and it now refuses all three.
+
 ### Changed — the ML family released on cyrius 6.7.24 (2026-12-21)
 
 - **Twelve releases:** tyche 1.2.3, rosnet 1.4.2, akshara 1.3.4, amuzesh 0.3.1, prajna 1.0.4, tentib 1.5.2,
