@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — vansh 0.2.0, a live microphone (2026-12-22)
+
+- **[vansh](https://github.com/MacCracken/vansh) listens.** `vansh --listen` notices a sound through the microphone,
+  answers it in words, and stays quiet when it hears something else. It still understands no speech.
+- On 600 test sounds it had not met, it is right about 92 % and speaks a wrong answer to 4 %; 0.1.0 was right about
+  30 % and wrong aloud on 69 %. Learning at startup takes about 7 s, up from about 3.5 s.
+- Whistled to on archaemenid through a headset in the front socket. USB microphones have not been tried, and hums
+  through that headset are too faint to be noticed.
+
 ### Added — vansh 0.1.0, the talk loop (2026-12-22)
 
 - **[vansh](https://github.com/MacCracken/vansh), the voice shell, has its first release.** It makes one of four
