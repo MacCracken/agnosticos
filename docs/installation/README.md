@@ -33,7 +33,7 @@
 | Boot | UEFI (GPT + FAT ESP) — Legacy BIOS **not supported** | UEFI with Secure Boot |
 | GPU | — (CLI/server) | NVIDIA, AMD, or Intel integrated (for desktop) |
 
-These are **targets for the first bootable image**, not today's support matrix — only x86_64 boots right now; the kernel's aarch64 tree **does not currently compile** (found at agnos 1.56.51, 2026-08-28 — its test probe had been skipping it silently since cyrius v6.1.1 dropped the `cc5_aarch64` name it probed for) and has no boot harness. Full hardware matrix: [system-requirements.md](system-requirements.md).
+These are **targets for the first bootable image**, not today's support matrix — only x86_64 boots right now; the kernel's aarch64 tree compiles and links since agnos 1.57.13, but it has never booted and has no boot harness. Full hardware matrix: [system-requirements.md](system-requirements.md).
 
 ---
 
@@ -130,7 +130,7 @@ Progress against the ISO pipeline:
 | 3 | Build base system in chroot | Deferred behind the Stage-4 cut |
 | 4 | Package the boot media into a distributable image | **Implemented, boots under OVMF** (2026-12-10) — `make boot-iso`; not yet on hardware |
 
-The **arch-neutral boot pipeline** (`boot.cyr` arch detection, per-arch branch tables, arch-aware ISO stages keyed on the target triple) is a medium-priority roadmap item, not a gate on any of the above. Cyrius's bare-metal target shipped at **v6.2.x**; RISC-V rv64 has **not** shipped and is slotted for Cyrius **v6.8.x / v6.9.x**.
+The **arch-neutral boot pipeline** (`boot.cyr` arch detection, per-arch branch tables, arch-aware ISO stages keyed on the target triple) is a medium-priority roadmap item, not a gate on any of the above. Cyrius's bare-metal target shipped at **v6.2.x**; a RISC-V rv64 cross-compiler shipped at **v6.8.2** (2026-12-24), and a native riscv64 release has not.
 
 ---
 

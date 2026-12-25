@@ -4,9 +4,9 @@
 
 **Ethology and creature behavior engine** — instinct, survival drives, social dynamics, swarm intelligence, and animal cognition.
 
-- **Type**: Shared library crate
-- **License**: GPL-3.0
-- **crates.io**: [jantu](https://crates.io/crates/jantu)
+- **Type**: Shared library
+- **License**: GPL-3.0-only
+- **Language**: Cyrius since 2.0.0 (2026-12-03); a Rust crate through 1.2.0, on [crates.io](https://crates.io/crates/jantu)
 - **Repository**: [MacCracken/jantu](https://github.com/MacCracken/jantu)
 
 ## Relationship to bhava

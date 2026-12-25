@@ -156,12 +156,12 @@ For the full security architecture, threat model, and technical details (process
 
 | Service | Port | Notes |
 |---------|------|-------|
-| daimon (agent runtime) | 8090 | HTTP API with **no authentication** (daimon's roadmap puts auth at 2.5.x); asks for `127.0.0.1` by default since daimon 2.3.0 — through 2.2.x it bound `0.0.0.0` |
-| hoosh (LLM gateway) | 8088 | OpenAI-compatible API; asks for `127.0.0.1` by default; auth fails open when no tokens are configured |
+| daimon (agent runtime) | 8090 | HTTP API with **no authentication** (daimon's roadmap puts auth at 2.6.x); asks for `127.0.0.1` by default since daimon 2.3.0 — through 2.2.x it bound `0.0.0.0` |
+| hoosh (LLM gateway) | 8088 | OpenAI-compatible API; asks for `127.0.0.1` by default. Since hoosh 3.0.0 it does not start on an address that other machines reach unless `[auth]` says who may use it, and a web page is refused unless the config names it. On loopback with no tokens, every local program is allowed |
 
 Anything else you install opens its own port and nothing can close it again — bote's MCP transports (`127.0.0.1:8390` HTTP, `:8391` bridge, `:8392` streamable, `:8393` WebSocket) and agora's telnet listener (`2323`) are the two you are most likely to meet. Enumerate the daemons you actually started; there is no rule table to consult instead.
 
-⚠️ **On AGNOS itself, "binds `127.0.0.1`" is a Linux-host fact for every server shipped today.** Through cyrius 6.6.6 the stdlib's agnos arm of `sock_bind` ignores the address (`cyrius/lib/net.cyr:295-302` in 6.6.6) and `sock_listen`#56 is issued with the port alone (`lib/syscalls_x86_64_agnos.cyr:1633-1641`), so any server built on it for AGNOS listens on the NIC's address whatever address it asked for, reachable from the network — daimon's `serve` does exactly this, and warns and audits `http.listen.not_loopback` when it does. agnos 1.57.7 added a loopback-only listen class (`SOCK_LISTEN_LOOPBACK`, built and gated, not burned). cyrius 6.6.7 (2026-09-27) fixed the stdlib half: the bind address now selects the listen class — 127/8 → the loopback-only class, `0.0.0.0` or the host's own address → any, any other address refused (`cyrius/lib/net.cyr:300-313` in 6.6.8; `cyrius/CHANGELOG.md` [6.6.7], *Security*). A server carries the fix only once it is rebuilt on 6.6.7 or later, and daimon, hoosh and bote still pin 6.6.6 as of 2026-09-28. Rebuilt, a `127.0.0.1` server refuses to start on an agnos older than 1.57.7 — it fails closed instead of exposing its port.
+⚠️ **On AGNOS itself, "binds `127.0.0.1`" holds only for a server built on cyrius 6.6.7 or later, on agnos 1.57.7 or later.** The released daimon 2.5.6, hoosh 3.0.1 and bote 3.8.15 are (checked 2026-12-24). Through cyrius 6.6.6 the stdlib's agnos arm of `sock_bind` ignores the address (`cyrius/lib/net.cyr:295-302` in 6.6.6) and `sock_listen`#56 is issued with the port alone (`lib/syscalls_x86_64_agnos.cyr:1633-1641`), so any server built on it for AGNOS listens on the NIC's address whatever address it asked for, reachable from the network. agnos 1.57.7 added a loopback-only listen class (`SOCK_LISTEN_LOOPBACK`, built and gated, not burned). cyrius 6.6.7 (2026-09-27) fixed the stdlib half: the bind address now selects the listen class — 127/8 → the loopback-only class, `0.0.0.0` or the host's own address → any, any other address refused (`cyrius/lib/net.cyr:300-313` in 6.6.8; `cyrius/CHANGELOG.md` [6.6.7], *Security*). A server carries the fix only once it is rebuilt on 6.6.7 or later. Rebuilt, a `127.0.0.1` server refuses to start on an agnos older than 1.57.7 — it fails closed instead of exposing its port.
 
 ⚠️ Three consequences worth stating plainly. A port is closed here only because no program opened it — that is not the same guarantee a default-deny filter gives. A compromised daemon is not contained by it, and neither is a second daemon you forgot you started. And where AGNOS is staged from a Linux host during bootstrap, that host's own firewall still applies and remains the operator's responsibility.
 
@@ -268,6 +268,6 @@ We thank the security researchers who have responsibly disclosed vulnerabilities
 
 ---
 
-**Last Updated**: 2026-09-27
+**Last Updated**: 2026-12-24 (the service rows only; the rest was last re-verified 2026-09-27)
 **Version**: 0.1.0 (SemVer — tracks the repo `VERSION` file; the former `2026.5.9` stamp was a pre-switch CalVer fossil)
 **Next Review**: 2026-11-05

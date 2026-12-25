@@ -117,6 +117,11 @@ The shared crate ecosystem spans a large registry of crates (most at v1.0+ stabl
 | **The first kernel built by cyrius 6.6 runs on iron** (1.57.0), then 1.57.1's backlog closeout burns PASS on four real cores — the **last iron burn to date** | 2026-09-07 → 2026-09-08 | 208–209 |
 | **AGNOS ships a proportional TrueType face** a client can open — Liberation Sans, embedded unmodified in the kernel at `/fonts/default.ttf` for rekha to rasterize (1.57.2) | 2026-09-13 | 214 |
 | **Kernel head agnos 1.57.10 — built and gated, NOT burned.** The 1.57.x repairs minor: per-process kernel stacks, the blocking model (every wait blocks only its caller), a `kill` that acts, sockets with owners, blocking pipe and channel I/O, and **VT-d translation turned on for the first time** (QEMU only). Cyrius **6.6.6** shipped 2026-09-20. Live versions and pins → [`state.md`](development/state.md) | 2026-09-24 → 2026-09-26 | 225–227 |
+| **Cyrius 6.7.0 opens v6.7.x, the language minor** — traits, `const`, tuples, `dyn`, bounds checks, enum variants that carry data; it closes at 6.7.24 on 2026-12-19 | 2026-10-07 | 238 |
+| **AGNOS reads and writes ZFS** on one-disk pools (1.57.11, 1.57.12) — built and gated, not burned | 2026-10-09 | 240 |
+| **The first distributable image boots** — `agnos-x86_64.img`, under OVMF, to the `agnsh` prompt; not published, not run on hardware | 2026-12-10 | 302 |
+| **Threads inside a ring-3 process** (agnos 1.58.0), then FAT and exFAT written in place (1.58.1) and a lock on every GPU call (1.58.2) — built and gated, not burned | 2026-12-21 | 313 |
+| **Cyrius 6.8.2 compiles for 64-bit RISC-V**, and the last Rust science library is ported (hisab-mimamsa 2.0.0) | 2026-12-24 | 316 |
 | **Target: Closed beta cut** (after a ~July founder solo-dogfood month) | **late August 2026** — passed with no recorded opening; no revised date on record | — |
 | **Target: Public beta** | **deferred post-summer 2026** | — |
 | **Target: GA** | **late fall / early winter 2026** | — |
@@ -139,4 +144,4 @@ Four renames total across four language-major transitions. The `cc5` → `cycc` 
 
 ---
 
-*Last Updated: 2026-09-27*
+*Last Updated: 2026-12-24*

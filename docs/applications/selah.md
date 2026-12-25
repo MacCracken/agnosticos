@@ -7,9 +7,9 @@
 | Status | Released |
 | Version | See [`VERSION`](https://github.com/MacCracken/selah/blob/main/VERSION) |
 | Repository | `MacCracken/selah` |
-| Runtime | Rust library crate — a flat `[lib]` since 0.24.3 (2026-03-24), when the binary target was removed |
+| Runtime | Cyrius library since 1.0.0 (2026-11-14); the Rust crate 0.30.0 is frozen in `rust-old/`. The GUI and CLI are [taswir](https://github.com/MacCracken/taswir) |
 | Recipe | `zugot/marketplace/selah.cyml` |
-| MCP Tools | `selah_*` (behind the crate's `mcp` feature) |
+| MCP Tools | `selah_*`, five tools on bote, in their own bundle (`dist/selah-mcp.cyr`) |
 | Agnoshi Intents | None (the current agnoshi has no per-app intents) |
 | Port | N/A |
 
@@ -17,11 +17,11 @@
 
 ## Why First-Party
 
-No existing screenshot tool has AI-powered automatic redaction of sensitive content or content-aware annotation suggestions. Selah wraps the daimon screen capture API for native Wayland capture and uses hoosh for OCR text extraction, PII detection, and intelligent annotation placement. All processing stays local.
+No existing screenshot tool has AI-powered automatic redaction of sensitive content or content-aware annotation suggestions. Selah captures through daimon's screen capture API and uses hoosh for OCR text extraction, PII detection, and intelligent annotation placement. All processing stays local.
 
 ## What It Does
 
-- Screen capture via daimon's screen capture API (Wayland-native, per-agent permissions)
+- Screen, region and monitor capture through daimon, and the clipboard
 - AI-powered automatic redaction of sensitive content (passwords, keys, PII)
 - OCR text extraction from captured screenshots
 - SVG-based annotations (arrows, highlights, text boxes, blur regions)
@@ -37,9 +37,9 @@ No existing screenshot tool has AI-powered automatic redaction of sensitive cont
 
 ## Architecture
 
-- **Modules** (one flat crate since 0.24.3; the `selah-core` / `-capture` / `-annotate` / `-ai` / `-mcp` sub-crates became modules): core, capture, annotate, ai, mcp
-- **Dependencies**: image, ranga, hisab (geometry), tokio, reqwest (daimon client); bote (MCP, `mcp` feature), hoosh (`ai` feature)
+- **Bundles**: `dist/selah.cyr`, `dist/selah-core.cyr`, and `dist/selah-mcp.cyr` for the MCP tools
+- **Dependencies**: [chitra](https://github.com/MacCracken/chitra) (PNG, JPEG and BMP in; the encoders are selah's own), [ranga](libs/ranga.md) (blending); [bote](https://github.com/MacCracken/bote) for the MCP bundle. daimon and hoosh are reached over HTTP
 
 ## Roadmap
 
-Stable. Future considerations: video clip capture (via screen recording API), scrolling capture, direct sharing to Delta.
+Stable. What is next is in selah's own [roadmap](https://github.com/MacCracken/selah/blob/main/docs/development/roadmap.md).

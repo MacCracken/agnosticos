@@ -1,6 +1,6 @@
 # AGNOS System Architecture
 
-> **Last Updated**: 2026-09-27
+> **Last Updated**: 2026-12-24
 >
 > Per-subsystem versions intentionally elided in this doc per the lib-doc precedent — refer to the registry files when quoting numbers.
 
@@ -115,7 +115,7 @@ AGNOS runs its own sovereign kernel, written in Cyrius. No Linux dependency at r
 - Native XHCI + USB-HID-boot keyboard driver (all 5 phases landed; the archaemenid silent-absorb arc closed at the 1.30.9 MVP gate — root cause was an upstream Cyrius gvar-init-order bug, not silicon), plus the boot mouse since 1.56.42 — the same cut deleted PS/2 / i8042 from the kernel, so keys arrive only through xHCI HID
 - HDA audio out (`snd_*` band), FP/SIMD (per-core SSE + per-proc FXSAVE)
 - GPU compute, display scanout, CP-DMA 2D, shader compositing and DCN modeset — see *Beyond the Five Layers* below
-- Built and QEMU-gated, **not burned**: a kernel-embedded TrueType face (1.57.2), per-process kernel stacks and the blocking model (1.57.6–1.57.9), and VT-d translation (1.57.10 — QEMU q35 only; the AMD iron target runs with AMD-Vi disabled)
+- Built and QEMU-gated, **not burned**: a kernel-embedded TrueType face (1.57.2), per-process kernel stacks and the blocking model (1.57.6–1.57.9), VT-d translation (1.57.10 — QEMU q35 only; the AMD iron target runs with AMD-Vi disabled), ZFS on one disk (1.57.11–1.57.12), a trial boot for a new kernel (1.57.20), and threads in a ring-3 process (1.58.0)
 
 The `kernel/` directory in this repo contains Linux kernel configs for **host bootstrap only** — building the cross-compiler toolchain on an existing Linux host before AGNOS can self-host.
 
@@ -129,7 +129,7 @@ The kernel was originally planned as five layers — *boots*, *runs programs*, *
 
 **x86_64**: multiboot1 32-bit ELF entry, 32→64 long-mode shim, GDT (5 segments + TSS), IDT (256 vectors), PIC remap to INT 32+, Local APIC at `0xFEE00000` (timer, IPI), periodic ~100Hz timer, PS/2 keyboard (full US QWERTY — ⛔ deleted at 1.56.42; keys now arrive only through xHCI HID), COM1 serial I/O at `0x3F8`.
 
-**aarch64**: DTB boot, EL2→EL1 transition, GICv2 interrupt controller, ARM generic timer, PL011 UART. ⛔ The aarch64 kernel does not compile as of 1.57.9 (agnos `state.md`: the stubs have not kept up with `core/`); the port is its own future arc, not maintained in lockstep.
+**aarch64**: DTB boot, EL2→EL1 transition, GICv2 interrupt controller, ARM generic timer, PL011 UART. ⚠ The aarch64 kernel compiles and links since 1.57.13 but has never booted (agnos `state.md`); the port is its own future arc, not maintained in lockstep.
 
 **Memory**: page tables (2MB huge, per-process; the five-layer cut's 16MB identity map is now a 256 MB identity window plus a direct map of RAM at 8 GB), PMM (bitmap — 4096 pages at the five-layer cut, now sized to installed RAM; 4 KB pages are allocated top-down since 1.41.12 rather than from a next-free hint), VMM (map/unmap/alloc, user-accessible), slab heap (8 size classes, 32B–4096B).
 
@@ -226,13 +226,13 @@ The original plan stopped at *usable*. Everything below was scoped after it and 
 | + VirtIO + basic TCP | ~65 KB | — |
 | Full Layer 1–5 + Path-C UEFI ABI + USB-HID + xHCI cmd-path | ~70–80 KB | **live size drifts across the cycle** |
 
-The shipped kernel is several times the original estimate because it carries features outside the original 5-layer shortest-path plan: SMP infrastructure (APIC, IPI, trampoline, per-CPU stacks); cross-architecture source (x86_64 plus an aarch64 port in one tree — ⛔ the aarch64 build does not compile as of 1.57.9); full TCP + DHCP + DNS + NTP + ICMP comms substrate (1.35.x) instead of UDP-only; slab allocator with 8 size classes; full FAT12/16/32 + exFAT read+write drivers (1.34.x) instead of FAT16 read-only; ext2/4 read **+ write + extent allocation + JBD2 crash-safe journaling** (1.33.x–1.38.x); Ring 3 with proper TSS; Local APIC timer; v1.30.x's Path-C sovereign UEFI handoff and native xHCI / USB-HID-boot driver added another sizable chunk; the 1.40.x exec-from-disk arc added the streaming ELF loader + ring-3 execution + process model (create/reap/waitpid). The 1.37.5 kashi vendoring (~+100 KB) brings the freestanding font-data core (full CP437 + 8x8 + 9x16-derived faces); the 1.38.x JBD2 stack (~+30 KB) adds the full probe → log reader → replay → write path → integration → crash smoke surface. The 1.52.x–1.56.x band — HDA audio, FP/SIMD state, the GPU register/firmware/ring stack, the ATOM interpreter, DCN display and modeset, and the gfx90c shader programs compiled in — is the largest single addition since; it took the binary past 1.4 MB at 1.54.1, past 1.6 MB at 1.55.25 and past 1.7 MB at 1.56.5. Live size: [`development/state.md`](development/state.md).
+The shipped kernel is several times the original estimate because it carries features outside the original 5-layer shortest-path plan: SMP infrastructure (APIC, IPI, trampoline, per-CPU stacks); cross-architecture source (x86_64 plus an aarch64 port in one tree — ⚠ the aarch64 build compiles since 1.57.13 but has never booted); full TCP + DHCP + DNS + NTP + ICMP comms substrate (1.35.x) instead of UDP-only; slab allocator with 8 size classes; full FAT12/16/32 + exFAT read+write drivers (1.34.x) instead of FAT16 read-only; ext2/4 read **+ write + extent allocation + JBD2 crash-safe journaling** (1.33.x–1.38.x); Ring 3 with proper TSS; Local APIC timer; v1.30.x's Path-C sovereign UEFI handoff and native xHCI / USB-HID-boot driver added another sizable chunk; the 1.40.x exec-from-disk arc added the streaming ELF loader + ring-3 execution + process model (create/reap/waitpid). The 1.37.5 kashi vendoring (~+100 KB) brings the freestanding font-data core (full CP437 + 8x8 + 9x16-derived faces); the 1.38.x JBD2 stack (~+30 KB) adds the full probe → log reader → replay → write path → integration → crash smoke surface. The 1.52.x–1.56.x band — HDA audio, FP/SIMD state, the GPU register/firmware/ring stack, the ATOM interpreter, DCN display and modeset, and the gfx90c shader programs compiled in — is the largest single addition since; it took the binary past 1.4 MB at 1.54.1, past 1.6 MB at 1.55.25 and past 1.7 MB at 1.56.5. Live size: [`development/state.md`](development/state.md).
 
 The conceptual 5-layer model still maps. The kernel simply carries more per layer than the MVP "boots into shell" scope intended.
 
 ### Syscalls
 
-The surface was 34 calls (0–33) at the 1.41.x shell-separation cut and has grown as ring 3 took over more of the system — at 1.57.10 the numbers run 0–108, with `#105` withdrawn. The live number set and the per-call contracts — arguments, blocking behaviour, error conventions and the Linux number collisions to watch for — live in the agnos repo's [`agnos-userland-abi.md`](https://github.com/MacCracken/agnos/blob/main/docs/development/agnos-userland-abi.md). This doc names the bands only:
+The surface was 34 calls (0–33) at the 1.41.x shell-separation cut and has grown as ring 3 took over more of the system — at 1.58.2 the numbers run 0–120, with `#105` withdrawn. The live number set and the per-call contracts — arguments, blocking behaviour, error conventions and the Linux number collisions to watch for — live in the agnos repo's [`agnos-userland-abi.md`](https://github.com/MacCracken/agnos/blob/main/docs/development/agnos-userland-abi.md). This doc names the bands only:
 
 | Band | Numbers | Content |
 |------|---------|---------|
@@ -254,6 +254,9 @@ The surface was 34 calls (0–33) at the 1.41.x shell-separation cut and has gro
 | Pointer | 98 | `ptrscan` — one merged USB-mouse sample per call (1.56.42); a 20-byte record carrying the wheel delta is opt-in by buffer size (1.56.49) |
 | Network extras | 100, 106 | `icmp_echo_ex` (ICMP echo with a caller-chosen deadline, 1.56.48), `sock_peer` (the remote address of a connection the caller owns, 1.57.7) |
 | File + volume | 101–104 | `readdir_at` (a directory listing that can resume, 1.56.50), `lstat` (1.56.53), `statfs` (1.56.56), `mountlist` (1.56.59) |
+| Files, console, power | 109–115 | `sock_send_dl` (a send with the caller's deadline), `console_mode`, `fd_kind` (1.57.13); `chdir`, `getcwd`, `power_source`, `fsync` (1.57.18) |
+| Kernel install | 116 | `boot_kernel` — installs a kernel that is tried once (1.57.20, needs gnoboot 0.10.0) |
+| Threads | 117–120 | `thread_create`, `thread_exit`, `futex`, `thread_self` — threads inside one ring-3 process (1.58.0) |
 
 `#96` (`fork`) and `#97` (`chan_op`) were assigned by the operator on 2026-08-05. ⚠ Through 1.56.40 this section carried `#97` as in-flight and `#96` as reserved; both have since shipped. `#97` landed with the 1.56.40 channel band, its Cyrius stdlib peer `SYS_CHAN_OP` followed, and it ran the desktop on iron on 2026-08-07 (1.56.41 kernel). `#96` shipped at 1.56.54 and was corrected at 1.56.55. `#105` (`blkstats`) was minted during the 1.56.59 cut and withdrawn in it — its per-device counters ride `sysinfo`#35's tail instead — so the number stays unassigned. A kernel number can ship before its Cyrius stdlib peer: at 1.57.10 `#106`–`#108` have none yet, so agnos's syscall-ABI gate is red by design, and ring 3 calls them by raw number meanwhile.
 

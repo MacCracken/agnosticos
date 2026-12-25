@@ -30,7 +30,7 @@ Desktop, CLI, and service applications built on the AGNOS stack.
 | [Rahd](rahd.md) | Calendar & contacts | Released | |
 | [Rasa](rasa.md) | Image editor | Released | |
 | [SecureYeoman](secureyeoman.md) | Flagship AI agent platform | Released | Rust + TypeScript; backend migrating TypeScript → Rust |
-| [Selah](selah.md) | Screenshot & annotation | Released | Rust library crate (no binary since 0.24.3) |
+| [Selah](selah.md) | Screenshot & annotation | Released | Cyrius library since 1.0.0 (2026-11-14); its GUI and CLI are taswir |
 | [Shruti](shruti.md) | DAW (digital audio workstation) | Released | |
 | [Sutra](sutra.md) | Infrastructure orchestrator | Released | |
 | [Tazama](tazama.md) | Video editor | Released | |

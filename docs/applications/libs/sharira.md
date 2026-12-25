@@ -4,9 +4,9 @@
 
 **Physiology engine** — skeletal structures, musculature, locomotion, biomechanics, respiratory, and cardiovascular systems.
 
-- **Type**: Shared library crate
-- **License**: GPL-3.0
-- **crates.io**: [sharira](https://crates.io/crates/sharira)
+- **Type**: Shared library
+- **License**: GPL-3.0-only
+- **Language**: Cyrius since 2.0.0 (2026-12-05); a Rust crate through 1.2.0, on [crates.io](https://crates.io/crates/sharira)
 - **Repository**: [MacCracken/sharira](https://github.com/MacCracken/sharira)
 
 ## Relationship to Other Crates

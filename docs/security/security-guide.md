@@ -1,6 +1,6 @@
 # Security Guide
 
-**Last Updated**: 2026-09-27 (re-verified against agnos 1.57.10 · cyrius 6.6.6 · gnoboot 0.7.2; rewritten for the Cyrius/agnos era 2026-08-05 against agnos 1.56.40 · cyrius 6.5.7 · gnoboot 0.6.1). ⚠️ agnos **1.57.2 → 1.57.10 are built and gated in QEMU but not burned** — the last iron burn is 1.57.1 (2026-09-08). Every control below that landed in that span says so.
+**Last Updated**: 2026-12-24 (the service table in this file and the kernel band's end, checked against hoosh 3.0.1 · daimon 2.5.6 · bote 3.8.15 · agnos 1.58.2; everything else was last re-verified 2026-09-27 against agnos 1.57.10 · cyrius 6.6.6 · gnoboot 0.7.2; rewritten for the Cyrius/agnos era 2026-08-05 against agnos 1.56.40 · cyrius 6.5.7 · gnoboot 0.6.1). ⚠️ agnos **1.57.2 → 1.58.2 are built and gated in QEMU but not burned** — the last iron burn is 1.57.1 (2026-09-08). Every control below that landed in that span says so.
 
 This guide documents the security architecture of AGNOS **as it exists in source today**, not as it is intended to exist. It replaces a 2026-03 revision that described a Landlock/seccomp/namespace sandbox model, a per-agent permission system, a human-approval flow, an emergency kill switch, mutual TLS and post-quantum key exchange — **none of which were ever built**, and several of which AGNOS has permanently ruled out.
 
@@ -30,8 +30,8 @@ AGNOS layers security **natively**. ⚠️ No layer below is a Linux mechanism, 
 │   📋 t-ron MCP gate (built; not wired into bote or daimon)    │
 ├──────────────────────────────────────────────────────────────┤
 │ Layer 5: Service                                             │
-│   ⚠️  daimon 8090: no auth; on AGNOS listens on the NIC       │
-│   ⚠️  hoosh 8088 auth fails OPEN when no tokens configured    │
+│   ⚠️  daimon 8090: no auth (loopback by default)              │
+│   ⚠️  hoosh 8088: open to local programs without tokens       │
 ├──────────────────────────────────────────────────────────────┤
 │ Layer 4: Install-time trust                                  │
 │   ✅ ark: SHA-256 root hash + per-file hashes                 │
@@ -288,14 +288,14 @@ sigil is real and broad, all in-house with zero external crypto dependencies: Ed
 
 | Service | Port | Bind | Auth |
 |---|---|---|---|
-| daimon `serve` | 8090 | `127.0.0.1` by default since daimon **2.3.0** (its HTTP-listen fix; `daimon/src/server.cyr:260-264`, overridable with `serve --listen`). ⛔ Through 2.2.x it bound **`INADDR_ANY` (0.0.0.0)** and its `127.0.0.1` default (`daimon/src/config.cyr:10`) was never read | ⛔ **none** — daimon's README and `src/api_agent.cyr:11-12` say so, pending its roadmap 2.5.x |
-| hoosh `serve` | 8088 | `127.0.0.1` (`hoosh/src/main.cyr:88`; `INADDR_ANY` before hoosh 2.5.1) | ⚠️ **fails open** — `hoosh/src/lib/auth.cyr:35-36` returns 1 when no tokens are configured, which is the default |
-| bote http / bridge | 8390 / 8391 | ✅ `INADDR_LOOPBACK` (`bote/src/main.cyr:187,203`) | ⚠️ opt-in only, via `$BOTE_BEARER_TOKENS` (`bote/src/main_common.cyr:97-114`). Unset ⇒ no validator installed. Bridge additionally sets CORS `*`. Default `bote` with no args is **stdio, not a listener** (`main_common.cyr:152`) |
+| daimon `serve` | 8090 | `127.0.0.1` by default since daimon **2.3.0** (its HTTP-listen fix; `daimon/src/server.cyr:260-264`, overridable with `serve --listen`). ⛔ Through 2.2.x it bound **`INADDR_ANY` (0.0.0.0)** and its `127.0.0.1` default (`daimon/src/config.cyr:10`) was never read | ⛔ **none** — daimon's README and `src/api_agent.cyr:11-12` say so, pending its roadmap 2.6.x |
+| hoosh `serve` | 8088 | `127.0.0.1` (`hoosh/src/main.cyr:88`; `INADDR_ANY` before hoosh 2.5.1) | ⚠️ **open to local programs** when no tokens are configured, which is the default (`auth_check`, `hoosh/src/lib/auth.cyr`). Since hoosh 3.0.0 it does not start on an address that other machines reach unless `[auth]` names tokens or says `tokens = []`, a web page gets a 403 unless `cors_origins` names it, and on loopback without tokens `Host` has to be this machine's |
+| bote http / bridge | 8390 / 8391 | ✅ `INADDR_LOOPBACK` (`bote/src/main.cyr:187,203`) | ⚠️ opt-in only, via `$BOTE_BEARER_TOKENS` (`bote/src/main_common.cyr:97-114`). Unset ⇒ no validator installed. Since bote 3.4.15 a request with an `Origin` that is not in `$BOTE_ALLOWED_ORIGINS` gets a 403, on the bridge too, which allowed every origin before. Default `bote` with no args is **stdio, not a listener** (`main_common.cyr:152`) |
 | bote streamable / ws | 8392 / 8393 | ✅ `INADDR_LOOPBACK` (`bote/src/main.cyr:151,161`) | same opt-in. Subcommands of the same `bote` binary since bote 3.4.2; `bote-streamable` / `bote-ws` are only argv[0] aliases (`main_common.cyr:146-149`) |
 | agora (telnet BBS) | 2323 | ⚠️ `INADDR_ANY` (`agora/src/main.cyr:36,3186`) | ✅ sigil Ed25519 challenge/response; anon-read, auth-post |
 | kavach credential proxy | caller-chosen | `127.0.0.1` (`kavach/src/credential_http.cyr:97`) | ⛔ **none** — a secret-name allowlist only. ⚠️ On AGNOS "loopback-only" is not an isolation boundary: every process on the box is a peer |
 
-⚠️ **The Bind column is what each service asks for — on AGNOS the kernel is not asked.** Through cyrius 6.6.6 the stdlib's agnos `sock_bind` drops the address (`cyrius/lib/net.cyr:295-302`) and `sock_listen`#56 is issued with the port alone (`lib/syscalls_x86_64_agnos.cyr:1633-1641`), so a loopback bind becomes a listener on the NIC's address. agnos 1.57.7 added a loopback-only listen class (built and gated, not burned); daimon detects the fallback and audits `http.listen.not_loopback` (`server.cyr:1187-1194`). cyrius 6.6.7 (2026-09-27) fixed the stdlib half: the bind address now selects the listen class — 127/8 → the loopback-only class, `0.0.0.0` or the host's own address → any, any other address refused (`cyrius/lib/net.cyr:300-313` in 6.6.8; `cyrius/CHANGELOG.md` [6.6.7], *Security*). A service carries the fix only once rebuilt on 6.6.7 or later, and daimon, hoosh and bote still pin 6.6.6 as of 2026-09-28; rebuilt, a `127.0.0.1` server refuses to start on an agnos older than 1.57.7.
+⚠️ **The Bind column is what each service asks for — on AGNOS the kernel is asked only by a service built on cyrius 6.6.7 or later.** The released daimon, hoosh and bote are (checked 2026-12-24). Through cyrius 6.6.6 the stdlib's agnos `sock_bind` drops the address (`cyrius/lib/net.cyr:295-302`) and `sock_listen`#56 is issued with the port alone (`lib/syscalls_x86_64_agnos.cyr:1633-1641`), so a loopback bind becomes a listener on the NIC's address. agnos 1.57.7 added a loopback-only listen class (built and gated, not burned); cyrius 6.6.7 (2026-09-27) fixed the stdlib half: the bind address now selects the listen class — 127/8 → the loopback-only class, `0.0.0.0` or the host's own address → any, any other address refused (`cyrius/lib/net.cyr:300-313` in 6.6.8; `cyrius/CHANGELOG.md` [6.6.7], *Security*). A service carries the fix only once rebuilt on 6.6.7 or later; rebuilt, a `127.0.0.1` server refuses to start on an agnos older than 1.57.7.
 
 Several other first-party services also bind `INADDR_ANY`: vidya, hadara and mneme with no authentication found, agnosai with bearer/JWT auth that is **off by default**, and the descent MUD with a per-character passphrase login (see [penetration-testing.md](penetration-testing.md) Target 1).
 
@@ -363,7 +363,7 @@ Line numbers are as of agnos **1.57.10**.
 - `agnos/kernel/core/elf.cyr` — the only exec-time validation there is (`elf_load` `:145-400`, `elf_load_from_file` `:447-809`)
 - `agnos/kernel/arch/x86_64/syscall_hw.cyr` — SFMASK, IBRS, STAC/CLAC, the collapsed-KPTI note
 - `agnos/kernel/arch/x86_64/{paging,gdt,idt,boot_shim}.cyr` — the identity map, TSS/IOPB, installed vectors, SMEP/SMAP
-- `agnos/docs/development/agnos-userland-abi.md` — the authoritative syscall enumeration (numbers in use as of 1.57.10: #0–#108, with #105 withdrawn)
+- `agnos/docs/development/agnos-userland-abi.md` — the authoritative syscall enumeration (numbers in use as of 1.58.2: #0–#120, with #105 withdrawn)
 - `gnoboot/src/main.cyr:482-754` (gnoboot 0.7.2) — the entire boot verification, structural only
 - `agnos/docs/development/security-hardening.md` — the S1–S13 record (`:236`, *"closed at v1.28.0"*). ⚠️ Several entries no longer describe the code: S7 KASLR (`:249`) still credits the `pmm_next_free` randomization removed at 1.41.12, S8 KPTI (`:250`) is listed "Partial" but collapsed at 1.40.3, S10 IOMMU (`:252`) says VT-d restricts DMA although VT-d translation never turned on through 1.57.9 (and AMD-Vi is disabled on the iron target), S13 (`:255`) lists `net_handle_tcp` and `net_handle_arp` as canary sites (neither is — `net_handle_tcp`'s went at 1.56.52), invariant 3 (`:17`) predates the HIGH mmap arena, and §9's "no per-process page budget" (`:269-271`) predates 1.57.7's opt-in `spawn_limits`#107
 - [`docs/development/planning/kavach-agnos-compat.md`](../development/planning/kavach-agnos-compat.md) — the source-grounded kavach-on-AGNOS audit

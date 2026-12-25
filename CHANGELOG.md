@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — ecosystem sweep: agnos 1.58.2, cyrius 6.8.2, the last science ports (2026-12-24)
+
+- **Versions** synced to the published releases, where earlier sweeps read local `VERSION` files: 30 cells in
+  `applications/libs/README.md`, 3 in `applications/binaries.md`, 4 in `planning/shared-crates.md`. The local checkouts of
+  bayan, ganita, mabda, niyama, patra, sakshi, sandhi, sankoch, sigil, vani, yantra, yukti and cyrius are behind: those are developed on anshan.
+- **Seven more libraries are in Cyrius:** brahmanda, dravya, pavan, vanaspati, badal, khanij and hisab-mimamsa. No science
+  library is in Rust any more. The port inventory counts 155 Cyrius repos and 28 Rust, with raasta and muharrir in progress.
+- **22 library pages** still described a Rust crate for a library that is ported. Their language lines now come from the registry's rows, and
+  selah's page says Cyrius too.
+- **`state.md`:** agnos 1.58.2 is released and waits for the burn, and nothing after 1.57.1 has run on hardware. The pins:
+  98 repos on 6.7.18, 45 on 6.7.24, 12 on 6.8.x, and tara on 6.7.21.
+- **RISC-V:** `CLAUDE.md`, `thesis.md`, `roadmap.md` and the installation pages said that cyrius's rv64 compiler had not
+  shipped. It has, at 6.8.2, as a cross target. A native riscv64 release has not.
+- `AGNOS.md`, `architecture.md`, `README.md`, `timeline.md` and `history.md` cover October to December. Those and the
+  installation pages no longer say that the ARM64 kernel does not compile: it does since agnos 1.57.13, and has never booted.
+- **Closed in `state.md`:** a channel end kept until its process died. agnos 1.58.0 fixed it.
+- **Security pages:** hoosh 3.0 does not start on an address that other machines reach unless its config says who may use
+  it, bote's bridge has refused unlisted origins since 3.4.15, and the released daimon, hoosh and bote are built on a cyrius
+  that keeps a loopback bind on AGNOS. `SECURITY.md` and four pages in `docs/security/` said otherwise. They also say that
+  since agnos 1.58.0 a fault in a ring-3 program ends that program, where a stack or SSE fault used to halt the machine.
+- **New pages:** `libs/rekha.md` and `libs/selah.md`. `architecture.md` lists the system calls up to `#120`.
+- **zugot** follows the same releases; its own CHANGELOG has the list.
+
 ### Added — vansh 0.2.0, a live microphone (2026-12-22)
 
 - **[vansh](https://github.com/MacCracken/vansh) listens.** `vansh --listen` notices a sound through the microphone,

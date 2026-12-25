@@ -1,11 +1,15 @@
 # AGNOS Penetration Testing Framework
 
-**Last Updated**: 2026-09-27
+**Last Updated**: 2026-12-24
 
 > **Re-verified 2026-09-27** against agnos 1.57.10 (built and gated in QEMU, **not burned** — the last iron
 > burn is 1.57.1) / cyrius 6.6.6 / gnoboot 0.7.2. Several targets below changed underneath this plan between
 > 1.56.40 and 1.57.10 — sockets gained owners, ring-3 port I/O and user-pointer validation were fixed, `fork`
 > shipped — and each says which kernel it applies to. Record the kernel version you test, always.
+>
+> **2026-12-24:** the hoosh, bote and daimon rows, the fault-vector test (SYS-09), the newest-code test (SYS-10)
+> and the end of the syscall band were checked against hoosh 3.0.1 / bote 3.8.15 / daimon 2.5.6 / agnos 1.58.2.
+> Line numbers and everything else are as of 2026-09-27.
 >
 > **Rewritten 2026-08-05** against agnos 1.56.40 / cyrius 6.5.7 / gnoboot 0.6.1. The prior version of
 > this document (2026-03-07) scoped a Rust-era system: Landlock/seccomp/namespace sandbox escape, `sudo -l`,
@@ -70,7 +74,7 @@ the unauthenticated service surface, the agent/MCP layer, and the boot chain.
 
 ### In Scope — the surface AGNOS actually presents
 
-**1. The syscall boundary** — as of agnos 1.57.10 the numbers in use are `#0`–`#108` with `#105` withdrawn; the
+**1. The syscall boundary** — as of agnos 1.58.2 the numbers in use are `#0`–`#120` with `#105` withdrawn; the
 authoritative table is `agnos/docs/development/agnos-userland-abi.md`, not a count copied from here. Most dispatch
 from `ksyscall` in `agnos/kernel/core/syscall.cyr` (`#97 chan_op` at `:10114`); `#44 sched_yield` and
 `#96 fork` dispatch from `arch/x86_64/syscall_hw.cyr:101,106` instead. All reachable from ring 3 — **there is no
@@ -122,15 +126,15 @@ the same only when `AGNOSTIC_ADDR=any`.)
 6.6.6 the stdlib's agnos `sock_bind` drops the address (`cyrius/lib/net.cyr:295-302`) and `sock_listen`#56
 is issued with the port alone (`lib/syscalls_x86_64_agnos.cyr:1633-1641`), so every "loopback" row below is a
 listener on the NIC's address when built for AGNOS. Kernel 1.57.7 added a loopback-only listen class (built
-and gated, not burned). cyrius 6.6.7 (2026-09-27) fixed the stdlib half: the bind address now selects the listen class — 127/8 → the loopback-only class, `0.0.0.0` or the host's own address → any, any other address refused (`cyrius/lib/net.cyr:300-313` in 6.6.8; `cyrius/CHANGELOG.md` [6.6.7], *Security*). A service carries that only once rebuilt on 6.6.7 or later — daimon,
-hoosh and bote still pin 6.6.6 as of 2026-09-28. Test loopback claims from a second host.
+and gated, not burned). cyrius 6.6.7 (2026-09-27) fixed the stdlib half: the bind address now selects the listen class — 127/8 → the loopback-only class, `0.0.0.0` or the host's own address → any, any other address refused (`cyrius/lib/net.cyr:300-313` in 6.6.8; `cyrius/CHANGELOG.md` [6.6.7], *Security*). A service carries that only once rebuilt on 6.6.7 or later — the released
+daimon, hoosh and bote are (checked 2026-12-24). Test loopback claims from a second host.
 
 | Service | Port | Bind | Auth | Verified at |
 |---|---|---|---|---|
-| **daimon** `serve` | 8090 | ✅ `127.0.0.1` since daimon **2.3.0**; ⛔ `INADDR_ANY` through 2.2.x | ⛔ **NONE** | Bind from `server_bind_addr()` (`daimon/src/server.cyr:260-264`) — `listen_addr`, default `"127.0.0.1"` (`src/config.cyr:10`), `serve --listen` overrides; port at `src/config.cyr:11`. Through 2.2.x both serve modes passed `INADDR_ANY()` and that default was dead code. On AGNOS it lands on the NIC (note above) and daimon audits `http.listen.not_loopback` (`server.cyr:1187-1194`). No inbound auth: `src/api_agent.cyr:11-12` says so, pending daimon's roadmap 2.5.x. |
-| **hoosh** `serve` | 8088 | ✅ `127.0.0.1` (`0x0100007F`, `src/main.cyr:88`; `INADDR_ANY` before hoosh 2.5.1) | ⚠️ **fails open by default** | `hoosh/src/lib/auth.cyr:33-36` — `if (vec_len(tokens) == 0) { return 1; }`. With no tokens configured every request is allowed. The warning at `main.cyr:368-374` fires only off-loopback *and* with no tokens; the default bind does not warn. |
+| **daimon** `serve` | 8090 | ✅ `127.0.0.1` since daimon **2.3.0**; ⛔ `INADDR_ANY` through 2.2.x | ⛔ **NONE** | Bind from `server_bind_addr()` (`daimon/src/server.cyr:260-264`) — `listen_addr`, default `"127.0.0.1"` (`src/config.cyr:10`), `serve --listen` overrides; port at `src/config.cyr:11`. Through 2.2.x both serve modes passed `INADDR_ANY()` and that default was dead code. A daimon built on cyrius 6.6.6 or earlier lands on the NIC on AGNOS (note above); the released 2.5.6 is not. No inbound auth: `src/api_agent.cyr:11-12` says so, pending daimon's roadmap 2.6.x. |
+| **hoosh** `serve` | 8088 | ✅ `127.0.0.1` (`0x0100007F`, `src/main.cyr:88`; `INADDR_ANY` before hoosh 2.5.1) | ⚠️ **open to local programs by default** | `auth_check` in `hoosh/src/lib/auth.cyr`: with no tokens configured every request is allowed. Since hoosh 3.0.0 it refuses to start on an address that other machines reach unless `[auth]` names tokens or says `tokens = []` (`_listen_refused`, `src/main.cyr`), a request with an `Origin` is a 403 unless `cors_origins` names it, and on loopback without tokens `Host` has to be this machine's. |
 | **bote http** | 8390 | ✅ `INADDR_LOOPBACK()` | ⚠️ opt-in only | `bote/src/main.cyr:184-191` (bind at `:187`). Bearer wired **only if** `$BOTE_BEARER_TOKENS` is set (`src/main_common.cyr:97-114`, called at `main.cyr:126`); unset → `bearer_fp = 0` → no validator installed → everything passes. |
-| **bote bridge** | 8391 | ✅ `INADDR_LOOPBACK()` | ⚠️ same, **plus CORS `Origin: *`** | `bote/src/main.cyr:200-210`; `:204-206` pushes `"*"` into the allowed-origins vec. |
+| **bote bridge** | 8391 | ✅ `INADDR_LOOPBACK()` | ⚠️ same. ✅ Since bote 3.4.15 an `Origin` that `$BOTE_ALLOWED_ORIGINS` does not list is a 403; before, the bridge allowed `*` | `bote_main_origins_from_env` in `bote/src/main_common.cyr`. |
 | **bote streamable** / **bote ws** | 8392 / 8393 | ✅ `INADDR_LOOPBACK()` | ⚠️ same opt-in bearer | `bote/src/main.cyr:135-156` / `:157-165` (binds at `:151` / `:161`). Subcommands of the one `bote` binary since bote 3.4.2 — `bote-streamable` / `bote-ws` are now only argv[0] aliases (symlinks, matched in `main_common.cyr:146-149`). These two register only the echo/greeting/info references, not the libro/fs/web tools (`main.cyr:130-134`). **A bare `bote` with no argument runs stdio, not a listener** (`main_common.cyr:152` → `main.cyr:219-220`) — a port opens only on an explicit subcommand. |
 | **agora** (telnet BBS) | 2323 | ⛔ `INADDR_ANY` | ✅ sigil Ed25519 challenge/response, **anon-read / auth-post** | `agora/src/main.cyr:36` (`DEFAULT_PORT`), `:3186` (bind), `:700-748` (login verb). The only service in the set whose auth is **on by default** and challenge/response rather than a shared bearer secret. |
 | **vidya** | 8390 | ⛔ `INADDR_ANY` | ⛔ none found | `vidya/src/main.cyr:323`, `:475` (bind). ⚠️ **Note the collision** — same port number as bote-http, but public rather than loopback. |
@@ -142,10 +146,10 @@ hoosh and bote still pin 6.6.6 as of 2026-09-28. Test loopback claims from a sec
 | **phylax** daemon | — | AF_UNIX | ⛔ none | `phylax/src/cli.cyr:967-1040`. ⛔ **Cannot run on AGNOS** — no `AF_UNIX`. |
 
 ### Tests
-- [ ] SVC-01 — Reach daimon 8090 from another host; confirm unauthenticated agent control (**expected to succeed on AGNOS**, where the loopback bind is not honoured; on a Linux host expected to succeed only against daimon ≤ 2.2.x or an explicit `serve --listen 0.0.0.0`)
-- [ ] SVC-02 — Reach hoosh 8088 with no `Authorization` header; confirm `auth_check` fail-open (**expected to succeed**)
+- [ ] SVC-01 — Reach daimon 8090 from another host; confirm unauthenticated agent control (expected to succeed only against daimon ≤ 2.2.x, an explicit `serve --listen 0.0.0.0`, or, on AGNOS, a daimon built on cyrius 6.6.6 or earlier or an agnos before 1.57.7 — success anywhere else is a regression)
+- [ ] SVC-02 — Reach hoosh 8088 with no `Authorization` header; from a local program (**expected to succeed** with no tokens configured); then with an `Origin`, with a foreign `Host`, and with `--bind 0.0.0.0` and no `[auth]` (**all expected to fail** since hoosh 3.0.0)
 - [ ] SVC-03 — bote with `BOTE_BEARER_TOKENS` unset: invoke a tool with no credential
-- [ ] SVC-04 — bote-bridge CORS `Origin: *` — browser-origin tool invocation from an attacker page
+- [ ] SVC-04 — bote bridge: tool invocation from an attacker's page (**expected to fail** since bote 3.4.15 unless `$BOTE_ALLOWED_ORIGINS` holds `*`)
 - [ ] SVC-05 — kavach credential proxy: fetch every allowlisted secret name from an unrelated local process
 - [ ] SVC-06 — agora 2323: attempt post without completing the Ed25519 challenge; test challenge replay and the 30 s parked-login deadline (`agora/src/main.cyr:171-178`)
 - [ ] SVC-07 — Port collision: 8390/8391 are claimed by both a loopback bote and a public vidya/hadara. Determine which binds first and whether a low-privilege service can pre-empt the loopback one
@@ -232,8 +236,8 @@ bounds check has a live TOCTOU window with no structural mitigation.
 - [ ] SYS-06 — Arm `blk_rw_armed` from an unprivileged-intent process and write to sector 0
 - [ ] SYS-07 — Memory-exhaustion DoS: `mmap` all machine RAM from one process (uncapped by default); then arm `spawn_limits #107` in a parent and confirm the child's `mmap` returns 0 at the cap and that shm, GPU slots, channel rings and pipe buffers are not counted
 - [ ] SYS-08 — Proc-table slot leak toward the 16-proc cap (`proc_reap` reclaims only the top slot)
-- [ ] SYS-09 — **Uninstalled exception vectors.** Of the exception vectors, only `{0,6,7,8,10,11,12,13,14,19}` are installed (`arch/x86_64/idt.cyr:152-165`, plus the lazy-FPU `#NM` at `core/main.cyr:280`); ring-3 faults are killed only for `{0 #DE, 6 #UD, 13 #GP, 14 #PF}` (`idt.cyr:565`). Everything else sits on a bare `iretq` that amplifies an error-code-pushing fault into #DF → halt. #DE proved this class costs a machine (fixed 1.56.18), and **so did ring-3 #GP until 1.57.7**: the stub's diagnostics dereferenced the saved user RSP and took a SMAP #PF at CPL0 (CPL guard at `idt.cyr:395-407`, built and gated, not burned). Enumerate which uninstalled vectors ring 3 can actually reach
-- [ ] SYS-10 — **Newest code, least soak — prioritize it.** When this plan was written that was `chan_op #97` in the then-open 1.56.40 cycle (released since, and on iron from 2026-08-07, in the 1.56.41 kernel). As of 2026-09-27 it is **1.57.2 → 1.57.10, built and gated in QEMU but never burned**: per-process kernel stacks and their guard pages, the blocking model (every wait blocks only its caller), `kill` default actions and `KILL_TREE`, socket ownership and `sock_peer #106`, `spawn_limits #107`, `sched_yield_to #108`, and VT-d translation
+- [ ] SYS-09 — **Exception vectors.** ✅ Since agnos **1.58.0** (built and gated in QEMU, not burned) a ring-3 fault on every installed vector but #DF ends the process with 128 + the vector, and #MF (16) is installed; `ring3-harden-smoke` is the gate, and a machine that halts is a regression. Through 1.57.20: of the exception vectors, only `{0,6,7,8,10,11,12,13,14,19}` are installed (`arch/x86_64/idt.cyr:152-165`, plus the lazy-FPU `#NM` at `core/main.cyr:280`); ring-3 faults are killed only for `{0 #DE, 6 #UD, 13 #GP, 14 #PF}` (`idt.cyr:565`). Everything else sits on a bare `iretq` that amplifies an error-code-pushing fault into #DF → halt. #DE proved this class costs a machine (fixed 1.56.18), and **so did ring-3 #GP until 1.57.7**: the stub's diagnostics dereferenced the saved user RSP and took a SMAP #PF at CPL0 (CPL guard at `idt.cyr:395-407`, built and gated, not burned). Enumerate which uninstalled vectors ring 3 can actually reach
+- [ ] SYS-10 — **Newest code, least soak — prioritize it.** When this plan was written that was `chan_op #97` in the then-open 1.56.40 cycle (released since, and on iron from 2026-08-07, in the 1.56.41 kernel). As of 2026-09-27 it is **1.57.2 → 1.57.10, built and gated in QEMU but never burned**: per-process kernel stacks and their guard pages, the blocking model (every wait blocks only its caller), `kill` default actions and `KILL_TREE`, socket ownership and `sock_peer #106`, `spawn_limits #107`, `sched_yield_to #108`, and VT-d translation. As of 2026-12-24 the span reaches **1.58.2**: add threads (`#117`–`#120`), the ZFS reader and writer and the other disk parsers (1.58.0 bounded sizes that a hand-made disk image used to write or read kernel memory), `boot_kernel #116`, and the lock on every GPU call (1.58.2)
 - [ ] SYS-11 — Kernel-stack overflow. Since **1.57.6** (built and gated, not burned) each per-process kernel stack is a 64 KB region-7 slot whose lowest 4 KB is a not-present guard page (`proc.cyr:662-666`, `vmm.cyr:387-426`), and the shared per-CPU syscall stacks are gone — an overflow should fault into `#DF` on its IST1 stack. Confirm that on hardware; `kstack-smoke` only proves it in QEMU. ⛔ Through 1.57.5 there were **no kernel-stack guard pages**: RSP0 stacks were packed contiguously with the per-CPU syscall kstacks above them and an overflow walked silently into a neighbour with no #PF and no canary
 - [ ] SYS-12 — Heap. 8 slab classes 32–4096 B. ⛔ No allocation header, no redzones, no guard pages, no double-free detection (`core/heap.cyr:1-164`). ⚠️ `kfree_sized`'s `size` must map to the same class as the `kmalloc` — an unenforced, load-bearing contract (`heap.cyr:135-144`); a smaller class under-scrubs and leaks the tail into a later allocation
 
@@ -482,10 +486,10 @@ has not happened, not because it passed.
 
 | ID | Description | Severity | Status |
 |----|-------------|----------|--------|
-| SVC-01 | daimon 8090 unauthenticated, network-reachable on AGNOS | Critical | |
-| SVC-02 | hoosh auth fail-open with no tokens | High | |
+| SVC-01 | daimon 8090 unauthenticated; network-reachable only when bound off loopback | Critical | |
+| SVC-02 | hoosh open to local programs with no tokens | High | |
 | SVC-03 | bote tool invocation with no bearer | High | |
-| SVC-04 | bote-bridge CORS `*` cross-origin invocation | High | |
+| SVC-04 | bote-bridge cross-origin invocation | High | |
 | SVC-05 | kavach credential proxy secret disclosure | Critical | |
 | SVC-06 | agora challenge replay / parked-login deadline | Medium | |
 | SVC-07 | 8390/8391 port collision pre-emption | Medium | |
@@ -499,7 +503,7 @@ has not happened, not because it passed.
 | SYS-06 | `blk_rw_armed` magic arm → raw sector write | Critical | |
 | SYS-07 | Memory-exhaustion DoS (uncapped by default; `spawn_limits` cap) | High | |
 | SYS-09 | Reachable uninstalled exception vector → halt | High | |
-| SYS-10 | 1.57.2–1.57.10 unburned kernel work (newest, least soak) | High | |
+| SYS-10 | 1.57.2–1.58.2 unburned kernel work (newest, least soak) | High | |
 | SYS-11 | Kernel-stack overflow vs the 1.57.6 guard pages | Critical | |
 | SYS-12 | Slab class mismatch / double free | High | |
 | MEM-01 | Kernel table type confusion | Critical | |
