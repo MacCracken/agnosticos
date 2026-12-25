@@ -10,7 +10,7 @@
 | Recipe | `zugot/marketplace/gnoboot.cyml` (since zugot 1.0.7, 2026-07-03 — consumed by agnova's bootloader phase). Iron media is provisioned by `agnosticos/scripts/install-media.sh` (`install-usb.sh` is now a forwarding shim). |
 | MCP Tools | None (pre-kernel; no AGNOS userland to host MCP) |
 | Agnoshi Intents | None |
-| Pairs with | agnos ≥ 1.30.0 (sovereign-struct contract); ≥ 1.47.4 for the KASLR / `ET_DYN` load path. Current pairing: agnos [`state.md`](https://github.com/MacCracken/agnos/blob/main/docs/development/state.md) (Bootloader row). |
+| Pairs with | agnos ≥ 1.30.0 (sovereign-struct contract); ≥ 1.47.4 for the KASLR / `ET_DYN` load path; ≥ 1.57.20 to confirm a new kernel that gnoboot 0.10.0 tries once. Current pairing: agnos [`state.md`](https://github.com/MacCracken/agnos/blob/main/docs/development/state.md) (Bootloader row). |
 
 ---
 

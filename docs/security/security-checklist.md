@@ -1,6 +1,6 @@
 # Security Testing Checklist
 
-**Last Updated**: 2026-09-27
+**Last Updated**: 2026-12-24
 
 > **How to read this file.** Every `- [ ]` box below is checkable **on AGNOS today** with a command or
 > file you can actually run or open. Nothing here is aspirational. Controls that do not exist are not
@@ -23,7 +23,9 @@
 **Verified against**: agnos 1.57.10 (built and gated in QEMU, **not burned** — the last iron burn is
 1.57.1) · cyrius 6.6.6 · gnoboot 0.7.2 · ark 1.4.2 · sigil 3.13.2 · libro 2.10.3 · aegis 1.1.8 ·
 phylax 1.2.7 · kavach 3.13.1 · takumi 1.1.2 · zugot 1.0.7 · bote 3.3.13 · daimon 2.4.3 · hoosh 2.7.1 ·
-mela 1.0.3 · shakti 0.7.2 (pre-1.0) — re-verified 2026-09-27. First written 2026-08-05 against agnos
+mela 1.0.3 · shakti 0.7.2 (pre-1.0) — re-verified 2026-09-27. On 2026-12-24 only the fault-kill item, the
+end of the syscall band and the daimon, hoosh and bote items were checked again, against agnos 1.58.2 ·
+daimon 2.5.6 · hoosh 3.0.1 · bote 3.8.15. First written 2026-08-05 against agnos
 1.56.40 · cyrius 6.5.7 · gnoboot 0.6.1 · ark 1.4.1 · sigil 3.12.2 · libro 2.8.4 · aegis 1.1.4 ·
 phylax 1.2.4 · kavach 3.11.7 · takumi 1.1.1 · bote 3.3.0 · daimon 2.0.0 · hoosh 2.6.0 · mela 1.0.1 ·
 shakti 0.7.0.
@@ -64,7 +66,7 @@ contacts, legal authorization) described an organization that does not exist. Wh
       `agnos/kernel/core/syscall.cyr` plus `#44 sched_yield` and `#96 fork`, which dispatch from
       `kernel/arch/x86_64/syscall_hw.cyr:101,106` instead and are **not** holes (`#14 pause` is
       answered there too). Cross-check against the authoritative table,
-      `agnos/docs/development/agnos-userland-abi.md` (as of 1.57.10: #0–#108, #105 withdrawn)
+      `agnos/docs/development/agnos-userland-abi.md` (as of 1.58.2: #0–#120, #105 withdrawn)
 - [ ] Band map read at `agnos/kernel/core/syscall.cyr:29-58` (⚠️ the comment block is a map, not a
       guarantee — count the `if (num == N)` arms)
 - [ ] Listening-port set enumerated **by starting daemons and looking**, not from a rule table —
@@ -171,7 +173,9 @@ This is the strongest control AGNOS has, and it is genuine.
       `cd agnos && sh scripts/smoke/fault-kill-smoke.sh` (it builds its own
       `FAULT_SELFTEST=1 EXT2_WRITE_SELFTEST=1` kernel since 1.57.7; gates on `run: exit 142` and
       `fault: SURVIVED back in kernel`).
-      ⚠️ All 256 vectors get a default gate (`idt.cyr:40-44`), but only {0 #DE, 6 #UD, 13 #GP, 14 #PF}
+      ✅ Since **1.58.0** (built and gated, not burned) a ring-3 fault on every installed vector but #DF
+      ends the process with 128 + the vector: `sh scripts/smoke/ring3-harden-smoke.sh`. ⛔ Through 1.57.20:
+      all 256 vectors get a default gate (`idt.cyr:40-44`), but only {0 #DE, 6 #UD, 13 #GP, 14 #PF}
       are on the **kill** path (`idt.cyr:547-601`, gated on CPL3 at `:565`). The other installed
       exception vectors (#DF, #TS, #NP, #SS, #XM) **paint the canary and halt the box even from
       ring 3**, an uninstalled error-code vector turns into #DF on the bare-`iretq` default, and any
@@ -383,28 +387,27 @@ check you can perform against a rule table — it is a check you perform against
       of a default bind** — on 2026-09-27 daimon, dig, hoosh, kavach and sandhi appeared only in
       comments (several saying they do *not* use it), and agnostic and mirshi bind it only behind an
       explicit env var / flag. Confirm each candidate's actual bind call before listing it
-- [ ] ⚠️ **On AGNOS the bind address is not honoured by any server shipped today.** Through cyrius 6.6.6 the stdlib's agnos
+- [ ] ⚠️ **On AGNOS the bind address holds only for a server built on cyrius 6.6.7 or later, on agnos 1.57.7
+      or later.** Through cyrius 6.6.6 the stdlib's agnos
       `sock_bind` drops the address (`cyrius/lib/net.cyr:295-302`) and `sock_listen#56` is issued with
-      the port alone (`lib/syscalls_x86_64_agnos.cyr:1633-1641`), so every "loopback" listener below
-      is on the NIC's address when built for AGNOS. agnos 1.57.7 added a loopback-only listen class
+      the port alone (`lib/syscalls_x86_64_agnos.cyr:1633-1641`), so a "loopback" listener built with it
+      is on the NIC's address. agnos 1.57.7 added a loopback-only listen class
       (built and gated, not burned). cyrius 6.6.7 (2026-09-27) makes the bind address select it
       (`cyrius/lib/net.cyr:300-313` in 6.6.8), but a server carries that only once rebuilt on 6.6.7 or
-      later — daimon, hoosh and bote still pin 6.6.6 as of 2026-09-28. Test reachability from a
+      later — the released daimon, hoosh and bote are (checked 2026-12-24). Test reachability from a
       second host, not from the box
 - [ ] daimon 8090: ⛔ **no authentication whatsoever** — daimon's README and `src/api_agent.cyr:11-12`
-      say so, pending its roadmap 2.5.x; port at `daimon/src/config.cyr:11`. Since daimon **2.3.0**
+      say so, pending its roadmap 2.6.x; port at `daimon/src/config.cyr:11`. Since daimon **2.3.0**
       (its HTTP-listen fix) it binds its `listen_addr`, default `127.0.0.1` (`daimon/src/config.cyr:10`,
-      `server.cyr:260-264`; `serve --listen` overrides), and on AGNOS it warns and audits
-      `http.listen.not_loopback` when the kernel puts it on the NIC (`server.cyr:1187-1194`). ⛔
+      `server.cyr:260-264`; `serve --listen` overrides). ⛔
       Through daimon 2.2.x both serve modes passed `INADDR_ANY()` and that default was never read. If
       daimon is running, treat its port as exposed wherever it is reachable
 - [ ] hoosh 8088: binds `127.0.0.1` by default (`hoosh/src/main.cyr:82,88` — `_http_bind =
       0x0100007F`, and `:85-87` records that this was hardcoded to `INADDR_ANY` before hoosh 2.5.1)
-      but ⛔ **auth fails open** — `hoosh/src/lib/auth.cyr:35-36` returns 1 when the token vector is
-      empty, and the startup default is an empty vector (`hoosh/src/main.cyr:1041`). ⚠️ The warning
-      at `hoosh/src/main.cyr:368-374` fires **only** when bound off 127.0.0.1 *and* no tokens are
-      configured, so a loopback deployment is silently unauthenticated. Confirm tokens are configured
-      or accept that it is open
+      but ⚠️ **it is open to every local program when no tokens are configured**, which is the default
+      (`auth_check`, `hoosh/src/lib/auth.cyr`). Since hoosh 3.0.0 it does not start on an address that
+      other machines reach unless `[auth]` names tokens or says `tokens = []`, and a web page gets a 403
+      unless `cors_origins` names it. Confirm tokens are configured or accept that it is open locally
 - [ ] bote: ⚠️ `bote` with no args is **stdio, not a listener** (`bote/src/main_common.cyr:152` →
       `bote/src/main.cyr:219-220`). A port opens only on an explicit subcommand of the one `bote`
       binary (one binary since bote 3.4.2) — 8390 http (`main.cyr:187`), 8391 bridge (`:203`), 8392
@@ -415,7 +418,9 @@ check you can perform against a rule table — it is a check you perform against
 - [ ] bote auth is opt-in via one env var: `BOTE_BEARER_TOKENS=tok-a,tok-b`
       (`bote/src/main_common.cyr:97-114`). ⛔ **Unset ⇒ no validator is installed ⇒ every request
       passes.** When set, the comparison is constant-time (`bote/src/auth.cyr:97-120`)
-- [ ] ⚠️ `bote bridge` sets `allowed_origins = ["*"]` — a CORS wildcard (`bote/src/main.cyr:204-206`)
+- [ ] `BOTE_ALLOWED_ORIGINS` is unset or names only origins you trust, never `*`. Since bote 3.4.15 every
+      other `Origin` gets a 403 (`bote_main_origins_from_env`, `bote/src/main_common.cyr`); before that,
+      `bote bridge` allowed every origin
 - [ ] agora 2323: binds `INADDR_ANY` (`agora/src/main.cyr:36,3186`), sigil Ed25519
       challenge/response, anon-read / auth-post by default. ⚠️ This is a **telnet** service and it is
       part of the system

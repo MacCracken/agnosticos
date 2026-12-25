@@ -5,7 +5,7 @@
 - **Repository**: [github.com/MacCracken/rasayan](https://github.com/MacCracken/rasayan)
 - **License**: GPL-3.0-only
 - **Status**: Stable - See Repo
-- **Language**: Rust
+- **Language**: Cyrius since 2.0.0 (2026-11-18); a Rust crate through 1.2.0
 
 See the [libs registry](README.md) for the full catalog and dependency context.
 

@@ -5,7 +5,7 @@
 - **Repository**: [github.com/MacCracken/raasta](https://github.com/MacCracken/raasta)
 - **License**: GPL-3.0-only
 - **Status**: Stable - See Repo
-- **Language**: Rust
+- **Language**: Rust through 1.1.0, the last Rust release; the port to Cyrius is under way
 
 See the [libs registry](README.md) for the full catalog and dependency context.
 

@@ -3,15 +3,15 @@
 > **A** **G**eneral **N**etworked **O**perating **S**ystem
 
 [![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
-[![Kernel](https://img.shields.io/badge/kernel-AGNOS%201.57.20-orange)](https://github.com/MacCracken/agnos)
-[![Language](https://img.shields.io/badge/Cyrius-6.7.24-red)](https://github.com/MacCracken/cyrius)
+[![Kernel](https://img.shields.io/badge/kernel-AGNOS%201.58.2-orange)](https://github.com/MacCracken/agnos)
+[![Language](https://img.shields.io/badge/Cyrius-6.8.2-red)](https://github.com/MacCracken/cyrius)
 ![Status](https://img.shields.io/badge/status-pre--beta-yellow)
 
-**AGNOS** is a sovereign operating system written in **Cyrius** — a systems language with a 29KB seed, zero external dependencies, and a self-hosting compiler. The kernel boots to a typeable shell on real AMD hardware (Boot-to-Shell MVP, 2026-05-15). Since then, validated **on real AMD Zen** unless noted — the latest iron burn is agnos **1.57.1** (2026-09-08); 1.57.2 → 1.57.20 are built and QEMU-gated but **not burned**:
+**AGNOS** is a sovereign operating system written in **Cyrius** — a systems language with a 29KB seed, zero external dependencies, and a self-hosting compiler. The kernel boots to a typeable shell on real AMD hardware (Boot-to-Shell MVP, 2026-05-15). Since then, validated **on real AMD Zen** unless noted — the latest iron burn is agnos **1.57.1** (2026-09-08); 1.57.2 → 1.58.2 are built and QEMU-gated but **not burned**:
 
 - **Storage** — NVMe / SATA / USB-MS stack, iron-validated.
 - **Networking** — full TCP/IP + DHCP + DNS + NTP + ICMP over an r8169 NIC, iron-validated.
-- **Filesystems** — read+write ext2/ext4 (incl. **ext4 extent allocation** + **JBD2 crash-safe journaling**), FAT12/16/32, exFAT; FS-crash-safety confirmed on hardware.
+- **Filesystems** — read+write ext2/ext4 (incl. **ext4 extent allocation** + **JBD2 crash-safe journaling**), FAT12/16/32, exFAT; FS-crash-safety confirmed on hardware. One-disk **ZFS** pools (1.57.11–1.57.12) are built and QEMU-gated, not burned.
 - **exec-from-disk** — static programs load + run in ring 3 off the agnos-fs, iron-validated.
 - **Userland shell** — the interactive shell is the userland **agnoshi** binary, exec'd from disk in ring 3 (the in-kernel shell is now a recovery-only REPL, locking the kernel↔userland boundary); shell-separation arc **iron-validated** on real Zen. First AGNOS-tic tools (`bnrmr`/`cmdrs`/`klug`/`anuenue`) live on `/bin`, run via `run /bin/<tool>`.
 - **Graphics + DOOM** — a framebuffer / timing / input path (`fbinfo`/`blit`/`uptime_ms`/`sleep_ms`/`kbscan`) culminating in **DOOM (cyrius-doom) exec'd from disk in ring 3** — the first real userland app, **iron-validated** on real hardware (plays in-game, keyboard-driven).
@@ -24,6 +24,7 @@
 - **Sovereign desktop** — on 2026-08-03 at `cpus online: 4`, the native **aethersafha** compositor hosted **two real client windows** — a present probe and **crab**'s dual-pane file manager — composited on the panel, 278 frames, keys delivered to the client, clean quit — **iron-validated** on real Zen. Since then, also on iron: the clients ride the kernel channel band instead of TCP-on-loopback (2026-08-07), every frame layer is composited on the GPU with no CPU blit (2026-08-08), a USB-mouse pointer and a titlebar drag (2026-08-09), and per-window opacity (2026-08-16). ⚠ Speed is the open problem: **~7–15 fps measured on iron 2026-08-22** ([aethersafha `state.md`](https://github.com/MacCracken/aethersafha/blob/main/docs/development/state.md)). Not Wayland: the desktop speaks the sovereign **setu** protocol.
 - **Processes** — process enumeration (`#99 proclist`, 1.56.47; first ring-3 call on iron 2026-09-03) and `fork` (`#96`, 1.56.54, corrected 1.56.55) with a wait-any `waitpid`. `fork` is QEMU-gated; no iron run of it is on record.
 - **The blocking model** (1.57.6–1.57.9) — every process runs its syscalls on its own kernel stack, and every wait blocks only its caller (keyboard, pipe and channel reads; pipe writes); `kill` ends, stops and continues a child; one-shot memory/CPU caps for a child (`#107`); TCP/UDP ids owned by the process that opened them — **built and QEMU-gated, not burned**.
+- **Threads** (1.58.0) — threads inside a ring-3 process (`#117`–`#120`: create, exit, futex, self) — **built and QEMU-gated, not burned**. No program uses them yet; cyrius has the calls since 6.8.1.
 - **IOMMU** — VT-d translation turns on for the first time at 1.57.10 — **QEMU-only** (q35 + `intel-iommu`), not burned. The AMD iron target runs with AMD-Vi disabled, so VT-d does not run there.
 - **Console fonts** — vendored from **kashi** (parallel-agent-developed sibling repo). Since 1.57.2 the kernel also embeds a proportional TrueType face (Liberation Sans, via **rekha**) that a client can `open()` at `/fonts/default.ttf` — built and QEMU-gated, not burned.
 
