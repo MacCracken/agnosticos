@@ -525,9 +525,9 @@ fn show_status() {
     prints("  toolchain:    ");
     var tbuf = alloc(256);
     var tn = exec_capture(
-        vec_from("/usr/bin/env", "cycc", "--version"),
-        tbuf, 256
-    );
+      vec_from("/usr/bin/env", "cycc", "--version"),
+      tbuf, 256
+      );
     if (tn > 0) {
         store8(tbuf + tn, 0);
         # Trim newline

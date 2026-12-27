@@ -130,7 +130,7 @@ Progress against the ISO pipeline:
 | 3 | Build base system in chroot | Deferred behind the Stage-4 cut |
 | 4 | Package the boot media into a distributable image | **Implemented, boots under OVMF** (2026-12-10) — `make boot-iso`; not yet on hardware |
 
-The **arch-neutral boot pipeline** (`boot.cyr` arch detection, per-arch branch tables, arch-aware ISO stages keyed on the target triple) is a medium-priority roadmap item, not a gate on any of the above. Cyrius's bare-metal target shipped at **v6.2.x**; a RISC-V rv64 cross-compiler shipped at **v6.8.2** (2026-12-24), and a native riscv64 release has not.
+The **arch-neutral boot pipeline** (`boot.cyr` arch detection, per-arch branch tables, arch-aware ISO stages keyed on the target triple) is a medium-priority roadmap item, not a gate on any of the above. Cyrius's bare-metal target shipped at **v6.2.x**; a RISC-V rv64 cross-compiler shipped at **v6.8.2** (2026-12-24), and a native riscv64 Linux release at **v6.8.4** (2026-12-25).
 
 ---
 

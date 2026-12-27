@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — ecosystem sweep: every project on cyrius 6.7.24 (2026-12-27)
+
+- **106 projects moved** from older cyrius versions to 6.7.24, each with its open issues repaired where the language or a dependency had cleared them,
+  an independent review, and a green CI run before its tag. 100 are released. The six scaffold games are pushed and wait for their first version.
+- **Four further releases came out of the reviews:** szal 2.4.1 and hoosh 3.0.4 (no single tool call ends the process that serves it, or stops its
+  tools), kybernet 1.13.1 (an edge board goes on only when its data volume's cipher is accepted) and argonaut 1.21.1 (no service's exit is lost).
+- **These projects' versions** in `applications/` and `development/state.md` are the published ones. bazaar stays on 6.7.18 until zugot has a new tag.
+
+### Changed — the docs on agnos 1.58.4 and cyrius 6.8.4 (2026-12-27)
+
+- **agnos 1.58.4 is the kernel head**, with gnoboot 0.10.1 and aethersafha 0.18.5. Nothing after agnos 1.57.1 has run on hardware: that is 24 releases now.
+- **raasta 2.0.0 is a Cyrius library.** The port inventory counts 156 Cyrius repos and 27 Rust, with muharrir in progress.
+- **Versions** of eight more libraries in the registries are the published ones, and `binaries.md` puts the Intel platform at 1.59.x.
+- **6.8.4 is the newest cyrius release** (2026-12-25), and the README badge, `CLAUDE.md`, `AGNOS.md`, `thesis.md` and `state.md` say so.
+  `AGNOS.md` and `philosophy.md` still called 6.6.x the active minor; it is 6.8.x.
+- **RISC-V:** a riscv64 Linux machine installs cyrius from a release of its own since 6.8.4. The installation pages, `roadmap.md` and older
+  planning pages said that this was still to come. No AGNOS kernel runs on RISC-V yet. `history.md` and `timeline.md` have the date.
+
+### Changed — the boot pipeline on cyrius 6.7.24, and CI that can pass (2026-12-25)
+
+- **`scripts/` moves from cyrius 6.7.18 to 6.7.24.** `boot` goes from 144,328 to 137,944 bytes. The 43 image
+  assertions and the boot tests pass as before.
+- **CI could not pass, and that is repaired.** 35 lines in `src/iso.cyr`, `src/read-boot-log.cyr` and
+  `tests/iso.tcyr` were over the lint limit; `src/boot.cyr` was not in the canonical format; the format step expected `cyrius fmt --check` to print the source, which it
+  no longer does; and the documentation job asked for `CLAUDE.md` and `docs/development/roadmap.md`, which git ignores.
+- A toolchain download that fails now stops CI and the release at that step.
+
 ### Changed — ecosystem sweep: agnos 1.58.2, cyrius 6.8.2, the last science ports (2026-12-24)
 
 - **Versions** synced to the published releases, where earlier sweeps read local `VERSION` files: 30 cells in

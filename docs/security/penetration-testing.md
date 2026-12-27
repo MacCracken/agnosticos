@@ -503,7 +503,7 @@ has not happened, not because it passed.
 | SYS-06 | `blk_rw_armed` magic arm → raw sector write | Critical | |
 | SYS-07 | Memory-exhaustion DoS (uncapped by default; `spawn_limits` cap) | High | |
 | SYS-09 | Reachable uninstalled exception vector → halt | High | |
-| SYS-10 | 1.57.2–1.58.2 unburned kernel work (newest, least soak) | High | |
+| SYS-10 | 1.57.2–1.58.4 unburned kernel work (newest, least soak) | High | |
 | SYS-11 | Kernel-stack overflow vs the 1.57.6 guard pages | Critical | |
 | SYS-12 | Slab class mismatch / double free | High | |
 | MEM-01 | Kernel table type confusion | Critical | |

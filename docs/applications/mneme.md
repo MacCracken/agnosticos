@@ -17,20 +17,22 @@
 
 ## Why First-Party
 
-Mneme leverages daimon's RAG and vector store APIs natively, providing semantic search and LLM-powered Q&A over personal knowledge without any external service dependency. No existing knowledge base tool (Obsidian, Notion, Logseq) offers local-first semantic search backed by a vector store and LLM question answering as built-in features.
+Notes are Markdown files in a folder on the user's own machine, with an index beside them, and an agent can read and write them through the MCP tools. The aim is search by meaning and questions answered from the notes, both with local models. Neither works yet: see below.
 
 ## What It Does
 
-- Note-taking and document management with rich text and markdown support
-- Semantic search across all notes using daimon's vector store
-- LLM-powered Q&A: ask questions and get answers grounded in your knowledge base
-- Bidirectional linking between notes with automatic relationship discovery
-- Import/export in multiple formats (markdown, JSON, HTML, PDF)
+- Notes in Markdown, in a terminal interface or through eight MCP tools (`mneme serve`)
+- Full-text search in any script, tags, and links between notes with their backlinks
+
+Written and tested, and reached by no command yet (as of 1.4.0):
+- Import from Obsidian, Notion and Markdown folders; export to HTML and PDF
+- The HTTP routes, and the AI modules (concepts, tag suggestions, summaries, clusters). Nothing calls a model: summaries, completion and translation fall back to local text handling.
+- Search by meaning. Its parts are there and not joined, so every search is full text (first on mneme's own roadmap).
 
 ## AGNOS Integration
 
-- **Daimon**: Registers as an agent; ingests all notes into RAG pipeline; uses vector store for semantic search; subscribes to knowledge update events — ⚠ in the Cyrius port, daimon embeddings are live when a daimon is reachable (full-text only otherwise), `mneme serve` registers its MCP tools with daimon, and the daimon REST client (`/health`, `/v1/rag/query|ingest`) is wired over sandhi; the AI modules keep local fallbacks, and the one path still bridged out is local ONNX inference (mneme `docs/development/state.md`)
-- **Hoosh**: LLM Q&A over knowledge base, automatic tagging, summarization, relationship suggestion
+- **Daimon**: with `MNEME_DAIMON_URL` set, `mneme serve` registers its MCP tools. The calls for daimon's health and RAG routes are ported and nothing uses them; daimon serves no `/v1/vectors`.
+- **Hoosh**: the intended source of embeddings (`/v1/embeddings`) and of generated text; not used yet
 - **MCP Tools**: `mneme_create_note`, `mneme_get_note`, `mneme_update_note`, `mneme_search`, `mneme_search_feedback`, `mneme_query_graph`, `mneme_list_vaults`, `mneme_switch_vault`
 - **Agnoshi Intents** (the Rust era's planned set — not in the current agnoshi): `mneme search <query>`, `mneme ask <question>`, `mneme note <action>`, `mneme tag <action>`, `mneme export <format>`, `mneme import <file>`, `mneme link <action>`
 - **Marketplace**: Productivity/Knowledge category; sandbox profile allows read-write document directories, network for sync
@@ -38,7 +40,7 @@ Mneme leverages daimon's RAG and vector store APIs natively, providing semantic 
 ## Architecture
 
 - **Modules** (pure Cyrius, `src/`, ported one-for-one from the Rust crates): `core_*` (note model, links, tags, graph), `store_*` (patra-backed metadata — was SQLite — plus file storage and the multi-vault registry), `search_*` (full-text + semantic, retrieval optimizer), `ai_*` (Q&A bridge, tagging, summarization, linking, clustering), `api_server` (HTTP router), `ui_*` (terminal UI, ported from the Rust `mneme-ui`'s ratatui app), `mcp_*` (MCP server), `io_*` (markdown, HTML, PDF, Obsidian/Notion import)
-- **Dependencies**: patra (storage), bayan (JSON/TOML), sandhi (HTTP), sigil, daimon embeddings API, hoosh LLM API — see the repo's `cyrius.cyml`
+- **Dependencies**: patra (storage), bayan (JSON/TOML, Markdown, PDF), sandhi (HTTP), sigil — see the repo's `cyrius.cyml`
 - The original Rust workspace (`mneme-core` / `-store` / `-search` / `-ai` / `-api` / `-ui` / `-mcp` / `-io`; SQLite, Tantivy) is frozen at `rust-old/`
 
 ## Roadmap

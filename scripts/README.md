@@ -70,7 +70,7 @@ iso [--check] [--boot | --boot-only] [--out DIR] [--rootfs-mib N]
 > and since agnos **1.30.0** the kernel is an ELF64 image with no PVH note, so QEMU refuses it
 > (`Error loading uncompressed kernel without PVH ELF Note`). agnos boots through **gnoboot + OVMF** instead —
 > see agnos's README and `scripts/smoke/`. `--iso-check` and `--status` work. (Since 2026-12-10, when the pipeline
-> moved from cyrius 6.4.17 to 6.7.18, `--status` reads `cycc` instead of the retired `cc5` and lists `agnodrm` in
+> moved from cyrius 6.4.17 to 6.7.18 (6.7.24 since 2026-12-25), `--status` reads `cycc` instead of the retired `cc5` and lists `agnodrm` in
 > place of `agnosys`.) ⚠ `--iso-check`'s READY is a host-artifact inventory, not an ISO readiness signal — see
 > [`../docs/development/distribution.md`](../docs/development/distribution.md).
 

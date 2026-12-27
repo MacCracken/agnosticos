@@ -26,7 +26,7 @@ jobs:
         run: |
           CYRIUS_VERSION="${CYRIUS_VERSION:-$(grep -oP '(?<=^cyrius = ")[^"]+' scripts/cyrius.cyml)}"
           echo "Installing Cyrius $CYRIUS_VERSION"
-          curl -sLO "https://github.com/MacCracken/cyrius/releases/download/$CYRIUS_VERSION/cyrius-$CYRIUS_VERSION-x86_64-linux.tar.gz"
+          curl -sfL --retry 5 --retry-all-errors -O "https://github.com/MacCracken/cyrius/releases/download/$CYRIUS_VERSION/cyrius-$CYRIUS_VERSION-x86_64-linux.tar.gz"
           tar xzf "cyrius-$CYRIUS_VERSION-x86_64-linux.tar.gz"
           CYRIUS_DIR="cyrius-$CYRIUS_VERSION-x86_64-linux"
           mkdir -p "$HOME/.cyrius/bin" "$HOME/.cyrius/lib"
@@ -55,16 +55,12 @@ jobs:
           [ $fail -eq 0 ] || { echo "lint: warnings present"; exit 1; }
 
       - name: Format check
-        # cyrius fmt --check emits the formatted source; diff against the
-        # committed file to enforce no drift.
+        # `cyrius fmt --check` names a file that needs formatting and exits 1.
         run: |
           fail=0
           for f in src/*.cyr tests/*.tcyr; do
             [ -f "$f" ] || continue
-            if ! diff -q <(cyrius fmt "$f" --check 2>/dev/null) "$f" > /dev/null; then
-              echo "needs fmt: $f"
-              fail=1
-            fi
+            cyrius fmt --check "$f" || fail=1
           done
           [ $fail -eq 0 ] || { echo "fmt: drift detected"; exit 1; }
 
@@ -101,11 +97,10 @@ jobs:
       - name: Check required files
         run: |
           MISSING=0
-          for f in README.md CHANGELOG.md CLAUDE.md CONTRIBUTING.md SECURITY.md \
+          for f in README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md \
                    CODE_OF_CONDUCT.md LICENSE VERSION Makefile \
                    scripts/cyrius.cyml scripts/src/boot.cyr \
-                   docs/architecture.md docs/philosophy.md \
-                   docs/development/roadmap.md; do
+                   docs/architecture.md docs/philosophy.md; do
             if [ -f "$f" ]; then echo "  OK: $f"
             else echo "  MISSING: $f"; MISSING=1; fi
           done

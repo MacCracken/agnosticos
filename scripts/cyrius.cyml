@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "AGNOS genesis build scripts — sovereign boot pipeline in Cyrius"
 license = "GPL-3.0-only"
 repository = "https://github.com/MacCracken/agnosticos"
-cyrius = "6.7.18"
+cyrius = "6.7.24"
 
 [build]
 src = "src/boot.cyr"

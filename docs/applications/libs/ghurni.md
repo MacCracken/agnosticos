@@ -3,7 +3,7 @@
 Mechanical sound synthesis (Sanskrit घूर्णि — *rotation / spinning*) — engines, gears, motors, turbines and drivetrains, driven by rotational physics.
 
 - **Repository**: [github.com/MacCracken/ghurni](https://github.com/MacCracken/ghurni)
-- **License**: GPL-3.0-only (declared in its `cyrius.cyml`; the repo carries no LICENSE file)
+- **License**: GPL-3.0-only
 - **Status**: Stable — v1.0+
 - **Language**: Cyrius
 

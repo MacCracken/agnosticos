@@ -5,7 +5,7 @@
 - **Repository**: [github.com/MacCracken/raasta](https://github.com/MacCracken/raasta)
 - **License**: GPL-3.0-only
 - **Status**: Stable - See Repo
-- **Language**: Rust through 1.1.0, the last Rust release; the port to Cyrius is under way
+- **Language**: Cyrius since 2.0.0 (2026-12-27), the port of the Rust crate 1.1.0
 
 See the [libs registry](README.md) for the full catalog and dependency context.
 
@@ -13,11 +13,12 @@ See the [libs registry](README.md) for the full catalog and dependency context.
 
 ## What It Does
 
-- A* pathfinding with customizable heuristics and cost functions
-- HPA* (Hierarchical Pathfinding A*) for large-scale maps with precomputed clusters
-- Navigation mesh generation and query for 3D environments
-- Spatial navigation with obstacle avoidance and steering behaviors
-- Grid, graph, and navmesh representations with unified query API
+- Grid searches: A* with cell costs, jump points, Theta* for straight ways at any angle, flow fields for many agents with
+  one goal, D* Lite for a map that changes on the way, HPA* for large maps
+- Navigation meshes: baking, search, path smoothing, tiles and layers
+- Steering, obstacle avoidance (RVO / ORCA), formations and crowds
+- The same answers to the bit on x86_64, aarch64 and Windows
+- Not there yet: the conversions for impetus, jantu and pavan, which follow in 2.1.0
 
 ## Consumers
 
@@ -26,5 +27,5 @@ See the [libs registry](README.md) for the full catalog and dependency context.
 
 ## Architecture
 
-- Generic over graph type via trait-based abstraction
-- Built on hisab spatial structures (BVH, k-d tree) for acceleration
+- Flat library, `dist/raasta.cyr`; `dist/raasta-parallel.cyr` is the same with batches on several threads
+- Built on hisab for its vector records and exact orientation test. A program names hisab first in its manifest

@@ -8,7 +8,7 @@
 | Version | See [`VERSION`](https://github.com/MacCracken/agnostic/blob/main/VERSION) |
 | Repository | `MacCracken/agnostic` |
 | Runtime | native-binary (Cyrius HTTP server). The Python line ran as a python-container |
-| Recipe | `zugot/marketplace/agnostic.cyml` — still packages the Python line's `2026.3.18` |
+| Recipe | `zugot/marketplace/agnostic.cyml` — installs the released Cyrius binary |
 | MCP Tools | None in the Cyrius port yet (the `agnostic_*` tools below are the Python line's) |
 | Agnoshi Intents | None (the current agnoshi has no per-app intents) |
 | Port | 8000 by default (`AGNOSTIC_PORT` / `PORT` override — `agnostic/src/config.cyr:52,214-216`) |

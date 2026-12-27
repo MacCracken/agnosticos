@@ -390,7 +390,8 @@ fn build_rootfs(tools, verbs, doc) {
         var ver = first_line(cat(dir, "/VERSION"));
         var bytes = num(size_of(dest));
         row("built", name, cat(cat3("v", ver, "  "), cat(bytes, " bytes")));
-        doc_line(doc, cat("/bin/", name), cat3(load64(r + IT_REPO), " ", ver), pin_of(dir), bytes, hash_with(t_sha, dest, 64));
+        doc_line(doc, cat("/bin/", name), cat3(load64(r + IT_REPO), " ", ver), pin_of(dir), bytes,
+          hash_with(t_sha, dest, 64));
         i = i + 1;
     }
     i = 0;
@@ -425,7 +426,8 @@ fn doc_start() {
     str_builder_add_cstr(doc, "AGNOS image contents (agnosticos scripts/src/iso.cyr)\n\n");
     doc_line(doc, "/boot/agnos", cat("agnos ", first_line("../../agnos/VERSION")), pin_of("../../agnos"),
       num(size_of(kernel_path())), hash_with(t_sha, kernel_path(), 64));
-    doc_line(doc, "/EFI/BOOT/BOOTX64.EFI", cat("gnoboot ", first_line("../../gnoboot/VERSION")), pin_of("../../gnoboot"),
+    doc_line(doc, "/EFI/BOOT/BOOTX64.EFI", cat("gnoboot ", first_line("../../gnoboot/VERSION")),
+      pin_of("../../gnoboot"),
       num(size_of(gnoboot_path())), hash_with(t_sha, gnoboot_path(), 64));
     return doc;
 }
@@ -433,8 +435,12 @@ fn doc_start() {
 # The contents list ships in the image as /etc/agnos-image.txt and beside it as a file.
 fn doc_finish(doc) {
     var s = str_builder_build(doc);
-    if (file_write_all(out("agnos-x86_64.manifest.txt"), str_data(s), str_len(s)) != str_len(s)) { die("could not write the manifest"); }
-    if (file_write_all(out("rootfs/etc/agnos-image.txt"), str_data(s), str_len(s)) != str_len(s)) { die("could not write /etc/agnos-image.txt"); }
+    if (file_write_all(out("agnos-x86_64.manifest.txt"), str_data(s), str_len(s)) != str_len(s)) {
+        die("could not write the manifest");
+    }
+    if (file_write_all(out("rootfs/etc/agnos-image.txt"), str_data(s), str_len(s)) != str_len(s)) {
+        die("could not write /etc/agnos-image.txt");
+    }
     return 0;
 }
 
@@ -514,7 +520,9 @@ fn build_root_image(root_mib) {
     vec_push(d, img);
     must(d, "debugfs");
     # debugfs exits 0 even when a command fails, so ask for the result.
-    if (strstr(debugfs_read(img, "stat /bin/agnsh"), "User:     0   Group:     0") < 0) { die("/bin/agnsh is not owned by root in the rootfs image"); }
+    if (strstr(debugfs_read(img, "stat /bin/agnsh"), "User:     0   Group:     0") < 0) {
+        die("/bin/agnsh is not owned by root in the rootfs image");
+    }
 
     # e2fsck -n exits 0 on a filesystem that is consistent but not marked clean; check both.
     var f = argv1(t_e2fsck);
@@ -525,7 +533,9 @@ fn build_root_image(root_mib) {
     var h = argv1(t_dumpe2fs);
     vec_push(h, "-h");
     vec_push(h, img);
-    if (strstr(must(h, "dumpe2fs"), "Filesystem state:         clean") < 0) { die("the rootfs image is not marked clean"); }
+    if (strstr(must(h, "dumpe2fs"), "Filesystem state:         clean") < 0) {
+        die("the rootfs image is not marked clean");
+    }
     row("made", "rootfs", cat(num(root_mib), " MiB ext4, label agnos-fs"));
     return 0;
 }
@@ -583,10 +593,14 @@ fn build_disk(root_mib) {
     make_sized(img, iso_total_mib(root_mib));
     var a = argv1(t_sgdisk);
     vec_push(a, "--clear");
-    vec_push(a, cat(cat3("--new=1:", num(iso_mib_to_sector(ISO_ESP_START_MIB)), ":"), num(iso_last_sector(ISO_ESP_START_MIB, iso_esp_mib()))));
+    vec_push(a,
+      cat(cat3("--new=1:", num(iso_mib_to_sector(ISO_ESP_START_MIB)), ":"),
+        num(iso_last_sector(ISO_ESP_START_MIB, iso_esp_mib()))));
     vec_push(a, "--typecode=1:ef00");
     vec_push(a, "--change-name=1:AGNOS-BOOT");
-    vec_push(a, cat(cat3("--new=2:", num(iso_mib_to_sector(ISO_ROOT_START_MIB)), ":"), num(iso_last_sector(ISO_ROOT_START_MIB, root_mib))));
+    vec_push(a,
+      cat(cat3("--new=2:", num(iso_mib_to_sector(ISO_ROOT_START_MIB)), ":"),
+        num(iso_last_sector(ISO_ROOT_START_MIB, root_mib))));
     vec_push(a, "--typecode=2:8300");
     vec_push(a, "--change-name=2:agnos-fs");
     vec_push(a, img);
@@ -603,16 +617,24 @@ fn verify_disk() {
     var a = argv1(t_sgdisk);
     vec_push(a, "--verify");
     vec_push(a, img);
-    if (strstr(must(a, "sgdisk --verify"), "No problems found") < 0) { die("sgdisk reports problems in the finished image"); }
+    if (strstr(must(a, "sgdisk --verify"), "No problems found") < 0) {
+        die("sgdisk reports problems in the finished image");
+    }
     mkdirs(out("check"));
     var esp = cat(cat(img, "@@"), num(ISO_ESP_START_MIB * 1048576));
     esp_copy(esp, "::boot/agnos", out("check/agnos"));
     esp_copy(esp, "::EFI/BOOT/BOOTX64.EFI", out("check/BOOTX64.EFI"));
     var fs = cat(cat(img, "?offset="), num(ISO_ROOT_START_MIB * 1048576));
     debugfs_read(fs, cat("dump /bin/agnsh ", out("check/agnsh")));
-    if (same_file(out("check/agnos"), kernel_path()) != 1) { die("the kernel in the finished image differs from the build"); }
-    if (same_file(out("check/BOOTX64.EFI"), gnoboot_path()) != 1) { die("gnoboot in the finished image differs from the build"); }
-    if (same_file(out("check/agnsh"), out("rootfs/bin/agnsh")) != 1) { die("/bin/agnsh in the finished image differs from the build"); }
+    if (same_file(out("check/agnos"), kernel_path()) != 1) {
+        die("the kernel in the finished image differs from the build");
+    }
+    if (same_file(out("check/BOOTX64.EFI"), gnoboot_path()) != 1) {
+        die("gnoboot in the finished image differs from the build");
+    }
+    if (same_file(out("check/agnsh"), out("rootfs/bin/agnsh")) != 1) {
+        die("/bin/agnsh in the finished image differs from the build");
+    }
     remove_out("check");
     remove_out("esp.fat");
     remove_out("rootfs.ext4");
@@ -624,7 +646,9 @@ fn verify_disk() {
 fn write_checksum() {
     var h = hash_with(t_sha, out("agnos-x86_64.img"), 64);
     var line = cat(h, "  agnos-x86_64.img\n");
-    if (file_write_all(out("agnos-x86_64.img.sha256"), line, strlen(line)) != strlen(line)) { die("could not write the checksum"); }
+    if (file_write_all(out("agnos-x86_64.img.sha256"), line, strlen(line)) != strlen(line)) {
+        die("could not write the checksum");
+    }
     println("");
     println(out("agnos-x86_64.img"));
     prints("  ");
@@ -719,8 +743,10 @@ fn boot_image() {
     println("=== Booting the image under OVMF ===");
     var img = out("agnos-x86_64.img");
     if (file_exists(img) != 1) { die(cat("no image at ", img)); }
-    var code = first_existing("/usr/share/edk2/x64/OVMF_CODE.4m.fd", "/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd");
-    var vsrc = first_existing("/usr/share/edk2/x64/OVMF_VARS.4m.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd", "/usr/share/OVMF/OVMF_VARS.fd");
+    var code = first_existing("/usr/share/edk2/x64/OVMF_CODE.4m.fd", "/usr/share/OVMF/OVMF_CODE_4M.fd",
+      "/usr/share/OVMF/OVMF_CODE.fd");
+    var vsrc = first_existing("/usr/share/edk2/x64/OVMF_VARS.4m.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd",
+      "/usr/share/OVMF/OVMF_VARS.fd");
     if (code == 0 || vsrc == 0) { die("OVMF firmware not found"); }
     var cap = 4194304;
     var log = alloc(cap);
@@ -733,7 +759,8 @@ fn boot_image() {
     remove_out("ovmf-vars.fd");
     if (strstr(log, "AGNOS kernel v") < 0) { die(cat("no kernel started; see ", out("boot.log"))); }
     var bad = 0;
-    bad = bad + expect(log, cat("AGNOS kernel v", first_line("../../agnos/VERSION")), 1, "the kernel in the image started");
+    bad = bad + expect(log, cat("AGNOS kernel v", first_line("../../agnos/VERSION")), 1,
+      "the kernel in the image started");
     bad = bad + expect(log, "ext2: mounted", 1, "it mounted the rootfs");
     bad = bad + expect(log, "kybernet: exec /bin/agnsh", 1, "its init went to run /bin/agnsh");
     bad = bad + expect(log, "kybernet: emergency shell", 0, "it did not fall back to the kernel's emergency shell");

@@ -122,6 +122,7 @@ The shared crate ecosystem spans a large registry of crates (most at v1.0+ stabl
 | **The first distributable image boots** — `agnos-x86_64.img`, under OVMF, to the `agnsh` prompt; not published, not run on hardware | 2026-12-10 | 302 |
 | **Threads inside a ring-3 process** (agnos 1.58.0), then FAT and exFAT written in place (1.58.1) and a lock on every GPU call (1.58.2) — built and gated, not burned | 2026-12-21 | 313 |
 | **Cyrius 6.8.2 compiles for 64-bit RISC-V**, and the last Rust science library is ported (hisab-mimamsa 2.0.0) | 2026-12-24 | 316 |
+| **A 64-bit RISC-V machine installs Cyrius from a release of its own** (6.8.4), and the compiler writes a RISC-V kernel image — booted under QEMU, not on a board | 2026-12-25 | 317 |
 | **Target: Closed beta cut** (after a ~July founder solo-dogfood month) | **late August 2026** — passed with no recorded opening; no revised date on record | — |
 | **Target: Public beta** | **deferred post-summer 2026** | — |
 | **Target: GA** | **late fall / early winter 2026** | — |
@@ -144,4 +145,4 @@ Four renames total across four language-major transitions. The `cc5` → `cycc` 
 
 ---
 
-*Last Updated: 2026-12-24*
+*Last Updated: 2026-12-27*

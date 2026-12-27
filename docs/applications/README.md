@@ -23,7 +23,7 @@ Desktop, CLI, and service applications built on the AGNOS stack.
 | [Delta](delta.md) | Code hosting (git, PRs, CI/CD) | Released | Port 8070 |
 | [Dhara](dhara.md) | Media streaming server | Planned | Port 8078, built on tarang |
 | [Ifran](irfan.md) | ML training control plane | Released | Cyrius since 2.0.0 (was a Rust inference + training engine). Filename `irfan.md` predates the Synapse → Irfan → Ifran rename |
-| [Jalwa](jalwa.md) | Media player | Released | Cyrius since 1.0.0; audio via shravan → dhvani → vani; video not yet ported (waits on tarang, still Rust) |
+| [Jalwa](jalwa.md) | Media player | Released | Cyrius since 1.0.0; audio via shravan → dhvani → mishran or vani; video not yet ported (waits on tarang, still Rust) |
 | [Mneme](mneme.md) | Knowledge base | Released | Cyrius port; `mneme serve` MCP endpoint |
 | [Nazar](nazar.md) | System monitor | Released | Port 8095 |
 | [Photis Nadi](photisnadi.md) | Productivity app | Released | |

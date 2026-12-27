@@ -8,6 +8,7 @@
 | Version | See [`VERSION`](https://github.com/MacCracken/jalwa/blob/main/VERSION) |
 | Repository | `MacCracken/jalwa` |
 | Runtime | native-binary (Cyrius) |
+| License | AGPL-3.0-only |
 | Recipe | `zugot/marketplace/jalwa.cyml` |
 | MCP Tools | `jalwa_*` over `jalwa mcp` (stdio JSON-RPC) |
 | Agnoshi Intents | None (the current agnoshi has no per-app intents) |
@@ -21,8 +22,9 @@ No existing media player has AI-powered music recommendation, library management
 
 ## What It Does
 
-- Terminal UI and desktop GUI for audio playback; audio goes out through vani (ALSA / agnos), shared via the mishran mixer. The GUI is a Wayland window on Linux; its agnos backend speaks setu but is **unproven** — the one run that showed jalwa as a window on agnos was a false green under the since-deleted `AETHERSAFHA_SETU_SELFTEST` hook and stays retracted. Video playback is not yet ported
-- Library management backed by patra with playlist support (M3U import/export)
+- Terminal UI and desktop GUI for audio playback; audio goes out through vani (ALSA / agnos), shared via the mishran mixer. The GUI is a Wayland window on Linux and speaks setu on agnos. Since 1.6.0 (2026-12-26) the agnos window has run on an ordinary agnos 1.58.2 kernel in QEMU, on aethersafha 0.18.3, with keys, search and the close button; it has not run on hardware. (An earlier run, under the since-deleted `AETHERSAFHA_SETU_SELFTEST` hook, was a false green and stays retracted.) Video playback is not yet ported
+- Plays WAV, FLAC, MP3, Opus, AAC and M4A (AAC-LC or ALAC)
+- Library management backed by patra with playlists and M3U export (`jalwa import` and `jalwa devices` do nothing yet)
 - Playback queue with shuffle, repeat, and a 10-band graphic equalizer (dhvani)
 - MPRIS2 media-key command surface — its D-Bus export is stubbed in the port (samvada is D-Bus client-only)
 - AI-powered recommendations and NL library search; audio fingerprinting is a stub, blocked on tarang's AI kernel
@@ -42,7 +44,7 @@ No existing media player has AI-powered music recommendation, library management
   - `playback` — decode → output pipeline (shravan decode → dhvani EQ/normalize → vani out), threaded engine, transport
   - `ai` — recommendations, daimon, fingerprint stub
   - `ui` — terminal UI over darshana
-  - `gui` — draw-command IR → CPU rasterizer (kashi font) → Wayland present on Linux / a setu backend for agnos (unproven, above); album art via chitra
+  - `gui` — draw-command IR → CPU rasterizer (kashi font) → Wayland present on Linux / a setu backend for agnos; album art via chitra
   - `mcp` — stdio JSON-RPC 2.0 server
 - **Dependencies**: dhvani, shravan, vani, mishran, patra, darshana, kashi, setu, rupa, chitra, yukti, abaco, sankoch — see the repo's `cyrius.cyml`
 - The original 5-crate Rust workspace (`jalwa-core` / `-playback` / `-ui` / `-ai` / `-gui`; tarang, symphonia, PipeWire, SQLite, D-Bus) is frozen at `rust-old/` as the port's parity oracle

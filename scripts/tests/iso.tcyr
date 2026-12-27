@@ -47,14 +47,16 @@ fn test_layout() {
     assert_eq(strstr(buf, "mkpart AGNOS-BOOT fat32 1MiB 256MiB") >= 0, 1, "install-media.sh: ESP is 1..256 MiB");
     assert_eq(strstr(buf, "mkpart agnos-fs ext4 256MiB ") >= 0, 1, "install-media.sh: rootfs starts at 256 MiB");
     assert_eq(strstr(buf, "mkfs.fat -F32 -n AGNOSBOOT") >= 0, 1, "install-media.sh: ESP label");
-    assert_eq(strstr(buf, "mkfs.ext4 -F -L agnos-fs -E lazy_itable_init=0,lazy_journal_init=0") >= 0, 1, "install-media.sh: rootfs label and mkfs options");
+    assert_eq(strstr(buf, "mkfs.ext4 -F -L agnos-fs -E lazy_itable_init=0,lazy_journal_init=0") >= 0, 1,
+      "install-media.sh: rootfs label and mkfs options");
     assert_eq(ISO_ESP_START_MIB, 1, "image: ESP starts at 1 MiB");
     assert_eq(ISO_ROOT_START_MIB, 256, "image: rootfs starts at 256 MiB");
     assert_eq(streq(iso_esp_label(), "AGNOSBOOT"), 1, "image: ESP label");
     assert_eq(streq(iso_root_label(), "agnos-fs"), 1, "image: rootfs label");
 
     assert_eq(iso_mib_to_sector(1), 2048, "1 MiB is 2048 sectors");
-    assert_eq(iso_last_sector(ISO_ESP_START_MIB, iso_esp_mib()) + 1, iso_mib_to_sector(ISO_ROOT_START_MIB), "the ESP ends where the rootfs starts");
+    assert_eq(iso_last_sector(ISO_ESP_START_MIB, iso_esp_mib()) + 1, iso_mib_to_sector(ISO_ROOT_START_MIB),
+      "the ESP ends where the rootfs starts");
     assert_eq(iso_last_sector(ISO_ROOT_START_MIB, 1024), 2621439, "rootfs last sector at 1024 MiB");
     assert_eq(iso_total_mib(1024), 1281, "image size leaves room for the backup GPT");
     return 0;
@@ -113,11 +115,16 @@ fn verdict(text, md5) { return iso_kernel_verdict(text, strlen(text), md5); }
 
 fn test_kernel_record() {
     var m = "2afd202b1acc0952fd2a13c7c1f3fa9d";
-    assert_eq(verdict("flags=\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\nlayout=pass\n", m), IK_OK, "a plain production kernel is accepted");
-    assert_eq(verdict("flags=DOOM_DIRECTMAP\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\nlayout=pass\n", m), IK_FLAGGED, "a test kernel is refused");
-    assert_eq(verdict("flags=\nmd5=00000000000000000000000000000000\nlayout=pass\n", m), IK_CHANGED, "a kernel the record does not describe is refused");
-    assert_eq(verdict("flags=\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\nlayout=fail\n", m), IK_LAYOUT, "a failed layout check is refused");
-    assert_eq(verdict("flags=\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\n", m), IK_LAYOUT, "a missing layout line is refused");
+    assert_eq(verdict("flags=\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\nlayout=pass\n", m), IK_OK,
+      "a plain production kernel is accepted");
+    assert_eq(verdict("flags=DOOM_DIRECTMAP\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\nlayout=pass\n", m), IK_FLAGGED,
+      "a test kernel is refused");
+    assert_eq(verdict("flags=\nmd5=00000000000000000000000000000000\nlayout=pass\n", m), IK_CHANGED,
+      "a kernel the record does not describe is refused");
+    assert_eq(verdict("flags=\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\nlayout=fail\n", m), IK_LAYOUT,
+      "a failed layout check is refused");
+    assert_eq(verdict("flags=\nmd5=2afd202b1acc0952fd2a13c7c1f3fa9d\n", m), IK_LAYOUT,
+      "a missing layout line is refused");
     assert_eq(verdict("", m), IK_NORECORD, "no record is refused");
     assert_eq(verdict("flags=\nmd5=\nlayout=pass\n", m), IK_NORECORD, "an empty checksum is refused");
     return 0;
