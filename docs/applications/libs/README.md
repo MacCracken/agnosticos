@@ -119,7 +119,7 @@
 
 | Crate | Version | Domain |
 |-------|---------|--------|
-| raasta | 2.0.0 | Navigation and pathfinding: grid searches, navmeshes and their baking, steering, collision avoidance, crowds. **Cyrius since 2.0.0 (2026-12-27)**: the port of the Rust crate 1.1.0, frozen in `rust-old/`. The conversions for impetus, jantu and pavan follow in 2.1.0 |
+| raasta | 2.0.1 | Navigation and pathfinding: grid searches, navmeshes and their baking, steering, collision avoidance, crowds. **Cyrius since 2.0.0 (2026-12-27)**: the port of the Rust crate 1.1.0, frozen in `rust-old/`. The conversions for impetus, jantu and pavan follow in 2.1.0 |
 | varna | 2.7.0 | Multilingual language engine |
 | vyakarana | 2.10.2 | Source-code grammar + tokenizer (Cyrius-native, ten-kind palette, CYML grammars) |
 

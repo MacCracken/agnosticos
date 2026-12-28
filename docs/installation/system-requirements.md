@@ -100,7 +100,7 @@ Minimal footprint for embedded devices — fleet management, OTA updates, teleme
 | ARM64 (AArch64) | Toolchain full; kernel compiles, never booted | Cyrius cross-compiler + native Pi self-host byte-identical (v5.3.15+). The AGNOS kernel's aarch64 tree compiles and links since agnos 1.57.13; it has never booted, and has no boot harness |
 | Apple Silicon (Mach-O) | Compiler toolchain only | Cyrius self-hosts byte-identically on M-series (v5.3.13); AGNOS kernel targets Linux ABI |
 | Windows PE32+ | Compiler toolchain only | Cyrius native self-host byte-identical on real Windows 11 (v5.5.10) |
-| RISC-V (rv64) | Compiler toolchain only | RV64GC Linux. `cyrius build --riscv64` from an x86_64 Linux host since Cyrius **v6.8.2** (2026-12-24); a release that a riscv64 machine installs since **v6.8.4** (2026-12-25). No AGNOS kernel (agnos 1.8x line) |
+| RISC-V (rv64) | Compiler toolchain only | RV64GC Linux. `cyrius build --riscv64` from an x86_64 Linux host since Cyrius **v6.8.2** (2026-12-24); a release that a riscv64 machine installs since **v6.8.4** (2026-12-25). No AGNOS kernel (agnos 1.9x line) |
 | Bare-metal (no host OS) | Toolchain target shipped | Cyrius **v6.2.x** (bare-metal target formalized at the v6.2.52 close); public-beta self-hosting scope, not a closed-beta gate |
 | x86 (32-bit) | Not supported | No kernel configs, no recipes |
 | ARM (32-bit) | Not supported | Out of scope |
