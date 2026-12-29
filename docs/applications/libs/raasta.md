@@ -18,7 +18,8 @@ See the [libs registry](README.md) for the full catalog and dependency context.
 - Navigation meshes: baking, search, path smoothing, tiles and layers
 - Steering, obstacle avoidance (RVO / ORCA), formations and crowds
 - The same answers to the bit on x86_64, aarch64 and Windows
-- Not there yet: the conversions for impetus, jantu and pavan, which follow in 2.1.0
+- Beside other libraries, since 2.1.0: conversions for impetus, jantu and pavan; and for programs that have impetus's bodies, meshes round them, and
+  agents and crowds that walk as bodies
 
 ## Consumers
 
@@ -28,4 +29,5 @@ See the [libs registry](README.md) for the full catalog and dependency context.
 ## Architecture
 
 - Flat library, `dist/raasta.cyr`; `dist/raasta-parallel.cyr` is the same with batches on several threads
+- `dist/raasta-physics.cyr` goes beside either: the bridge to impetus's 3D bundle, which nobody else needs
 - Built on hisab for its vector records and exact orientation test. A program names hisab first in its manifest
