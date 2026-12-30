@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — the docs on the desktop stack (2026-12-29)
+
+- **Ten releases for one look:** rupa 0.2.3, setu 0.11.0, cylander 0.3.0, dhancha 0.15.0, aethersafha 0.19.0 to 0.19.3, abacus 1.2.0 and crab 0.12.2. The
+  desktop's panel lists every open window, its title-bar buttons are shapes, jalwa and DOOM are in its launcher, and abacus and crab follow its theme. The accent marks what has the keyboard
+  and nothing else, on the desktop, in the widget toolkit and in crab, where a marked file has a bar at its left instead.
+- The pre-1.0 registry has these versions, and rows for **cylander** and **takhti**. `docs/applications/` has abacus as the Cyrius program it is since 1.0.0.
+
+### Changed — the docs on agnos 1.59.0 (2026-12-28)
+
+- The kernel head is agnos **1.59.0**, released 2026-12-28: it loads FAE, AGNOS's own executable format, beside ELF. Changed in `README.md`, `docs/AGNOS.md`,
+  `docs/architecture.md`, `docs/applications/binaries.md`, `docs/doc-health.md`, `roadmap.md` and `state.md`. The hardware run waits until other projects have finished their work.
+
 ### Changed — ecosystem sweep: every project on cyrius 6.7.24 (2026-12-27)
 
 - **106 projects moved** from older cyrius versions to 6.7.24, each with its open issues repaired where the language or a dependency had cleared them,

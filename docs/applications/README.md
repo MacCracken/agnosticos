@@ -16,7 +16,7 @@ Desktop, CLI, and service applications built on the AGNOS stack.
 
 | App | Domain | Status | Notes |
 |-----|--------|--------|-------|
-| [Abacus](abacus.md) | Desktop calculator | Released | Rust; built on the Rust abaco crate (abaco itself is Cyrius since 2.0.0) |
+| [Abacus](abacus.md) | Desktop calculator | Released | Cyrius since 1.0.0 (2026-12-28); built on abaco |
 | [Aequi](aequi.md) | Self-employed accounting | Released | Tauri |
 | [Agnostic](agnostic.md) | Agent automation platform | Released | Cyrius port on AgnosAI, pre-1.0; the Python/CrewAI line is its parity oracle |
 | [BullShift](bullshift.md) | Trading platform | Released | |
