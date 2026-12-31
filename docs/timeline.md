@@ -213,6 +213,10 @@
 | **2026-12-24** | **Cyrius compiles for 64-bit RISC-V** — 6.8.2 ships the compiler in its x86_64 Linux release, and the whole test corpus runs on an Orange Pi RV2 | `cyrius/CHANGELOG.md` `[6.8.2]` |
 | **2026-12-24** | **The last Rust science library is ported** — hisab-mimamsa 2.0.0 ends the wave that tanmatra opened on 2026-11-08 | `docs/development/planning/software-port-path.md` |
 | **2026-12-25** | **Cyrius ships for 64-bit RISC-V** — since 6.8.4 a riscv64 Linux machine installs a release of its own, and the compiler writes a RISC-V kernel image. The image has booted under QEMU, not on a board | `cyrius/CHANGELOG.md` `[6.8.4]` |
+| **2026-12-28** | **AGNOS has an executable format of its own** — agnos 1.59.0 loads FAE beside ELF, and checks the hash of each part. Built and gated, not burned | `agnos/CHANGELOG.md` `[1.59.0]` |
+| **2026-12-27 → 2026-12-30** | **What a game is made of** — katachi (models written as programs), hada (textures), ayatsuri (bones and movement) and tawami (cloth, soft solids, sand and snow) begin, and with them kiran's port to Cyrius (2026-12-29, 33 of 44 phases by the 30th; not released) | each repo's `CHANGELOG.md`, `kiran/docs/development/state.md` |
+| **2026-12-28 → 2026-12-30** | **The desktop gets one look** — aethersafha 0.19.x with cylander, takhti, vinyasa and settle: a panel with windows, a clock and gauges, settings, and themes that a program and its desktop share. In QEMU, not on iron | `aethersafha/CHANGELOG.md` |
+| **2026-12-30** | **drishti decodes VP9** (0.11.3), after VP8, H.265 and H.264: every one against the published streams, bit for bit | `drishti/CHANGELOG.md` |
 
 ### Pace
 

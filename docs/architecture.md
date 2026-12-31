@@ -104,7 +104,7 @@ The empire-defense architecture (compat / wire / trust / governance) lays out *h
 
 AGNOS runs its own sovereign kernel, written in Cyrius. No Linux dependency at runtime.
 
-**AGNOS kernel** — 40+ subsystems, a small sovereign syscall surface (no BSD socket family / no splice / no AF_ALG). Base kernel-internals are complete; the live head, kernel size and Cyrius pin are in [`development/state.md`](development/state.md). Iron-validated end-to-end on NUC AMD archaemenid: kernel-init layer cleared 2026-05-15 (agnos 1.30.0); closed-beta MVP gate (typeable shell via xHCI HID keyboard) hit 2026-05-18 (agnos 1.30.9); FS-crash-safety (1.37–1.39) + exec-from-disk (1.40.x, ring-3 programs off the agnos-fs); **agnoshi** as the ring-3 userland shell loaded from disk (1.41.x shell-separation arc); **graphics + DOOM playable in-game on iron**; **multi-threading + preemptive scheduling + SMP**; **HDA audio — DOOM-with-sound out the analog front jack (1.52.x)**; kernel **FP/SIMD — real f64 in ring 3 (1.53.x)**; **GPU compute on the Cezanne shader cores with no amdgpu and no ROCm (1.54.x)**; **display / scanout + a sovereign ATOM BIOS interpreter + ACPI S5 self-poweroff (1.55.x)**; and **shader compositing, a GPU triangle rasteriser, native-resolution modeset and a hardware-panned console (1.56.x)** — all iron-validated on real hardware, and on **2026-08-03** the aethersafha desktop hosted two real client windows on that box at `smp: cpus online: 4`. The latest iron burn is **1.57.1** (2026-09-08); 1.57.2 → 1.59.0 are built and gated, not burned:
+**AGNOS kernel** — 40+ subsystems, a small sovereign syscall surface (no BSD socket family / no splice / no AF_ALG). Base kernel-internals are complete; the live head, kernel size and Cyrius pin are in [`development/state.md`](development/state.md). Iron-validated end-to-end on NUC AMD archaemenid: kernel-init layer cleared 2026-05-15 (agnos 1.30.0); closed-beta MVP gate (typeable shell via xHCI HID keyboard) hit 2026-05-18 (agnos 1.30.9); FS-crash-safety (1.37–1.39) + exec-from-disk (1.40.x, ring-3 programs off the agnos-fs); **agnoshi** as the ring-3 userland shell loaded from disk (1.41.x shell-separation arc); **graphics + DOOM playable in-game on iron**; **multi-threading + preemptive scheduling + SMP**; **HDA audio — DOOM-with-sound out the analog front jack (1.52.x)**; kernel **FP/SIMD — real f64 in ring 3 (1.53.x)**; **GPU compute on the Cezanne shader cores with no amdgpu and no ROCm (1.54.x)**; **display / scanout + a sovereign ATOM BIOS interpreter + ACPI S5 self-poweroff (1.55.x)**; and **shader compositing, a GPU triangle rasteriser, native-resolution modeset and a hardware-panned console (1.56.x)** — all iron-validated on real hardware, and on **2026-08-03** the aethersafha desktop hosted two real client windows on that box at `smp: cpus online: 4`. The latest iron burn is **1.57.1** (2026-09-08); 1.57.2 → 1.59.1 are built and gated, not burned:
 - Memory management, process management (incl. `fork` and process enumeration, 1.56.47–1.56.55), SMP
 - TCP/IP networking, VirtIO-Net/Blk
 - ext2/ext4 + FAT12/16/32 + exFAT filesystems (read+write), ELF loader (streaming, ring-3 exec-from-disk)
@@ -232,7 +232,7 @@ The conceptual 5-layer model still maps. The kernel simply carries more per laye
 
 ### Syscalls
 
-The surface was 34 calls (0–33) at the 1.41.x shell-separation cut and has grown as ring 3 took over more of the system — at 1.59.0 the numbers run 0–120, with `#105` withdrawn. The live number set and the per-call contracts — arguments, blocking behaviour, error conventions and the Linux number collisions to watch for — live in the agnos repo's [`agnos-userland-abi.md`](https://github.com/MacCracken/agnos/blob/main/docs/development/agnos-userland-abi.md). This doc names the bands only:
+The surface was 34 calls (0–33) at the 1.41.x shell-separation cut and has grown as ring 3 took over more of the system — at 1.59.1 the numbers run 0–120, with `#105` withdrawn. The live number set and the per-call contracts — arguments, blocking behaviour, error conventions and the Linux number collisions to watch for — live in the agnos repo's [`agnos-userland-abi.md`](https://github.com/MacCracken/agnos/blob/main/docs/development/agnos-userland-abi.md). This doc names the bands only:
 
 | Band | Numbers | Content |
 |------|---------|---------|
@@ -441,7 +441,7 @@ Recently shipped (no longer pending): **bhava** (3.0.0, 2026-12-11), phylax, sha
 
 ### 1. Sovereign Kernel
 
-AGNOS has its own kernel written in Cyrius — first iron-validated on NUC AMD 2026-05-15 and burned continuously on that box since, most recently 1.57.1 (2026-09-08, burned, **passed**); 1.57.2 → 1.59.0 are built and gated, not burned. No Linux dependency at runtime. Linux kernel configs in this repo are for host bootstrap only.
+AGNOS has its own kernel written in Cyrius — first iron-validated on NUC AMD 2026-05-15 and burned continuously on that box since, most recently 1.57.1 (2026-09-08, burned, **passed**); 1.57.2 → 1.59.1 are built and gated, not burned. No Linux dependency at runtime. Linux kernel configs in this repo are for host bootstrap only.
 
 ### 2. Cyrius for Everything
 

@@ -7,12 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — a sweep of what has moved (2026-12-30)
+
+- **Every version in the registries is the published one again:** 18 libraries, and drishti, cyrius-doom, cyrius-mine-cart and muharrir among the pre-1.0 projects. drishti went from 0.9.6 to 0.11.3: it decodes H.264, H.265, VP8 and VP9 now, each held to the published test streams.
+- **Four new projects have their rows:** katachi (3D models as programs), hada (textures), ayatsuri (bones and movement) and tawami (cloth, soft solids, sand and snow). They began beside **kiran**'s port to Cyrius, which has 33 of its 44 phases done and is not released.
+- **The port count is 166 Cyrius projects**, from 156: muharrir and abacus were ported, eight are new. 24 are left in Rust, with kiran in progress.
+- **The heads** in `README.md`, `CLAUDE.md`, `docs/AGNOS.md`, `docs/architecture.md` and `state.md`: agnos 1.59.1, Cyrius 6.8.7, aethersafha 0.19.8. `docs/timeline.md` has the last days of the year.
+- **The next hardware run is a review of all the work.** It comes after kiran's port and before any cyrius pin moves; the plan is in `docs/development/ml-ai-handoff.md`.
+
+### Changed — the docs on the ML / AI arc (2026-12-30)
+
+- **hisab 3.6.1** is the head: its FFT takes under half its time with every output bit unchanged, and attn11's hearing run takes 14 % less processor time. It is the first item of the arc's order.
+- **rosnet 1.5.0** is the head. Strided convolutions take a third of their time (1.4.3) and the matrix product's backward pass two thirds (1.4.4), again with every output bit unchanged. 1.5.0 takes `f64_is_finite` from the stdlib and needs cyrius 6.7.21.
+- **attn11 1.19.2** is on both: vision training takes 55 % of its processor time and hearing 60 %, with byte-identical output in 22 runs.
+- **The voice says the common words right.** shabdakosh 3.4.0 has 22,985 words, 10,617 before. In 31 texts that had no part in choosing them, 1.2 % of the running words have a wrong sound, from 7.4 %. Released with it: shabda 3.4.0, dhvani 2.12.6, hoosh 3.0.5 and vansh 0.3.0, whose USB microphone works as well. shabda has a program that measures this now.
+- **shabda 3.5.0:** a conversion that runs out of memory returns an error, where it ended the program. kiran asked for it, so that a line of dialogue cannot end a game. No sound changes.
+- **No dictionary in memory:** shabdakosh 3.5.0 looks a word up in the program's own data, and shabda 3.6.0 uses it. A program that speaks English takes 5.7 MB, from 20.0 (the larger word list had taken it there from about 10), and its engine is ready at once. The hoosh gateway starts with 4 MB, from 21. No sound changes. In dhvani 2.12.7, hoosh 3.0.6 and vansh 0.3.1.
+- **A prompt is read in half the time.** rupantara 1.1.0 computes a prediction for a prompt's last token alone, and anukūlana 1.10.4 uses it: 69 → 34 ms per prompt token for GPT-2 small and 69 → 44 for SmolLM2-135M, with the same output.
+- **The ML / AI arc pauses here.** `docs/development/ml-ai-handoff.md` opens with where it stands and what comes next.
+
+### Added — a package says which system it is for (2026-12-30)
+
+- **Packages can carry the program for AGNOS.** In zugot a recipe has `[source]` for Linux and `[source.agnos]` for AGNOS, takumi builds either with `--system`, the package says which it is, and ark
+  refuses the wrong one. Fourteen recipes have a source for AGNOS, all of the desktop's among them. On agnos 1.59.1 in QEMU ark installed the desktop's seven programs from such packages, and the desktop's launcher opened each of them.
+  Released for it: takumi 1.2.0, ark 1.6.0, puka 0.7.6, thoth 0.63.4, jalwa 1.6.2, cyrius-doom 0.37.3 and aethersafha 0.19.8. The last five publish their AGNOS program from now on.
+
 ### Changed — the docs on the desktop stack (2026-12-29)
 
-- **Ten releases for one look:** rupa 0.2.3, setu 0.11.0, cylander 0.3.0, dhancha 0.15.0, aethersafha 0.19.0 to 0.19.3, abacus 1.2.0 and crab 0.12.2. The
-  desktop's panel lists every open window, its title-bar buttons are shapes, jalwa and DOOM are in its launcher, and abacus and crab follow its theme. The accent marks what has the keyboard
+- **Seventeen releases for one look:** rupa 0.2.3, setu 0.11.0 and 0.12.0, cylander 0.3.0, dhancha 0.15.0, aethersafha 0.19.0 to 0.19.7, abacus 1.2.0, crab 0.12.2, and the first ones of vinyasa and settle (0.1.0). The
+  desktop's panel lists every open window and has a clock and named gauges, its Leave panel restarts the machine or turns it off, it remembers its theme, wallpaper and where windows were, its title-bar buttons are shapes, its launcher finds programs, windows and actions by typing and lists what is installed, the mark of AGNOS is in its corner, and abacus and crab follow its theme. settle is its settings in a window. The accent marks what has the keyboard
   and nothing else, on the desktop, in the widget toolkit and in crab, where a marked file has a bar at its left instead.
-- The pre-1.0 registry has these versions, and rows for **cylander** and **takhti**. `docs/applications/` has abacus as the Cyrius program it is since 1.0.0.
+- The pre-1.0 registry has these versions, and rows for **cylander**, **takhti**, **vinyasa** and **settle**. `docs/applications/` has abacus as the Cyrius program it is since 1.0.0.
 
 ### Changed — the docs on agnos 1.59.0 (2026-12-28)
 

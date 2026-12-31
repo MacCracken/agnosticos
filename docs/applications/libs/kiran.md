@@ -5,7 +5,7 @@
 - **Repository**: [github.com/MacCracken/kiran](https://github.com/MacCracken/kiran)
 - **License**: GPL-3.0-only
 - **Status**: Stable - See Repo
-- **Language**: Rust
+- **Language**: Rust (1.1.0, the last Rust release). A port to Cyrius, as 2.0.0, is under way since 2026-12-29 and not released: `docs/development/kiran-port-plan.md` in its repository
 
 See the [libs registry](README.md) for the full catalog and dependency context.
 
