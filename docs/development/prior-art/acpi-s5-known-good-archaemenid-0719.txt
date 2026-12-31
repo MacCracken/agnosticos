@@ -1,0 +1,50 @@
+AGNOS shutdown arc — bite 3 ground truth: the \_S5_ sleep-type values
+Captured 2026-07-19 from archaemenid's own Linux (Arch), package `acpica`.
+
+  sudo cp /sys/firmware/acpi/tables/DSDT /tmp/dsdt.bin
+  iasl -d dsdt.bin
+
+DSDT: 36097 bytes, revision 2, OEM "ALASKA A M I " (AMI BIOS)
+
+=== iasl -d decompilation (the human-readable truth) ===
+
+    Name (_S5, Package (0x04)  // _S5_: S5 System State
+    {
+        0x05,
+        Zero,
+        Zero,
+        Zero
+    })
+
+  ==> SLP_TYPa = 5, SLP_TYPb = 0
+
+=== agnos's own scanner (acpi_find_s5, algorithm re-run byte-for-byte) ===
+
+  _S5_ found at DSDT offset 12422 (exactly one occurrence)
+  preceding byte = 0x08 (NameOp)  -> named-object check PASSES
+  byte before that = 0x00         -> no RootChar prefix
+  PackageOp 0x12 present
+  PkgLength lead byte = 0x07      -> (0x07 & 0xC0) >> 6 = 0 extra bytes
+                                  -> skip 1 (pkglen) + 1 (NumElements) = 2
+  element 0 = 0x0A 0x05 (BytePrefix 5)  -> SLP_TYPa = 5
+  element 1 = 0x00      (ZeroOp)        -> SLP_TYPb = 0
+  MethodOp variant: not present
+
+  ==> SLP_TYPa = 5, SLP_TYPb = 0   ** MATCHES iasl **
+
+=== raw bytes around the hit (offset 12406 .. 12445) ===
+
+  00 00 08 5f 53 34 5f 12 07 04 0a 04 00 00 00 08 5f 53 35 5f 12 07 04 0a 05 00 00 00 14 4d 04 5f 50 54 53 01 a0 45 04 68
+
+=== WHY THIS FILE EXISTS ===
+
+QEMU CANNOT validate this decode. Its DSDT declares _S5 as a package of ALL
+ZEROES, so a completely broken scanner "passes" there — writing SLP_TYP=0 with
+SLP_EN is exactly what QEMU acts on. Only real firmware exercises the named-object
+check, the PkgLength encoding and the BytePrefix path. This capture is that test.
+
+A WRONG SLP_TYP IS NOT A COSMETIC BUG: the field selects WHICH sleep state. A value
+the platform reads as S1/S3 suspends the box with interrupts off, no wake vector
+armed and no resume path — indistinguishable from a hard hang, recoverable only by
+holding the power button. agnos range-checks the field (3 bits) and REFUSES a decode
+that does not look like a real package rather than guessing.

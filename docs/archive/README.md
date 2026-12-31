@@ -34,6 +34,10 @@ docs/archive/
 | `example_claude-rust-era.md` | CLAUDE.md template for Rust-era sibling repos | 2026-04-13 | Each active repo now maintains its own Cyrius-era CLAUDE.md |
 | `first-party-standards-rust-era.md` | First-party application standards, Rust era | 2026-04-08 | development planning docs + per-repo CONTRIBUTING.md |
 | `license-fixes-rust-era.md` | 42-item license-cleanup TODO checklist (Cargo.toml, crates.io, SPDX-string fixes) | 2026-05-06 | Moot post-Cyrius pivot — `cyrius.cyml` replaces Cargo.toml, ark/zugot replaces crates.io. Per-repo LICENSE accuracy is per-repo housekeeping. |
+| `iso-pipeline.md`, `iso-stage4-plan.md` | How the first distributable image was planned; every decision is carried over | 2026-12-30 | `../development/distribution.md` |
+| `audio-arc-152x.md`, `audio-arc-152x-plan.md` | The plan for the first sound (agnos 1.52.x) | 2026-12-30 | `../development/prior-art/hda-analog-audio-prior-art.md` |
+| `burn-card-15634-hdmi-audio.md`, `l1-runbook.md` | Cards for two HDMI audio tests; HDMI audio is shelved since 2026-08-11 | 2026-12-30 | `../development/iron-nuc-zen-log.md` |
+| `planning-index-before-2026-08.md` | The planning index before it was sorted | 2026-12-30 | `../development/planning/README.md` |
 | `monolith-extraction.md` | The extraction roadmap doc — code extraction completed 2026-04-01 but the doc kept describing "reassembly in progress" through April-15 | 2026-05-12 | live ecosystem state + ISO-assembly + iron-boot development docs |
 | `end-of-4x-independent-audit.md` | Neutral-infra cold-clone audit from 2026-04-14 finding "Bootstrap ✓ / Kernel Boot ✓" | 2026-05-12 | Bootstrap finding still holds; Kernel-Boot finding contradicted on real iron 2026-05-12 (GRUB rejected `e_shoff=0` ELF; repair in Cyrius v5.11.29/.30/.31). |
 

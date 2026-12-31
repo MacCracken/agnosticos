@@ -4,7 +4,7 @@
 # WHY THIS EXISTS
 # --------------
 # 1.32.6 bite-4 (ARP RFC-826 snoop) reached the gateway on iron:
-#     arp: REPLY gw_mac=d4:6a:91:xx:xx:xx  ->  net: L2 OK -- gateway MAC cached
+#     arp: REPLY gw_mac=<the gateway's>  ->  net: L2 OK -- gateway MAC cached
 # The boot then ran the outbound TCP test and printed:
 #     tcp: connect 1.1.1.1:80  ->  net: L3+TCP FAIL -- SYN sent but no SYN+ACK
 #
@@ -39,7 +39,7 @@
 #
 # Same isolate-on-Linux-first discipline as arp_snoop_check.cyr / arp_reply_len.cyr.
 #
-# Usage: sudo ./tcp-syn-probe <iface> [dst_ip] [src_ip] [gateway_ip] [dst_port]
+# Usage: sudo ./tcp-syn-probe <iface> [dst_ip] [src_ip] [gateway_ip] [dst_port] [gateway_mac]
 #   defaults: dst_ip=1.1.1.1  src_ip=192.168.1.222  gateway_ip=192.168.1.1  dst_port=80
 # Requires CAP_NET_RAW (or root) for AF_PACKET SOCK_RAW.
 
@@ -243,6 +243,17 @@ fn read_mac(iface, out_mac): i64 {
     return 0;
 }
 
+# "aa:bb:cc:dd:ee:ff" -> six bytes; 0, or -1 for a text that is too short
+fn parse_mac(s, out_mac): i64 {
+    if (strlen(s) < 17) { return 0 - 1; }
+    var i: i64 = 0;
+    while (i < 6) {
+        store8(out_mac + i, (hex_nibble(load8(s + i * 3)) << 4) | hex_nibble(load8(s + i * 3 + 1)));
+        i = i + 1;
+    }
+    return 0;
+}
+
 fn read_ifindex(iface): i64 {
     var content[16];
     var n = read_iface_attr(iface, "/ifindex", 8, &content, 16);
@@ -321,7 +332,7 @@ fn macs_equal(a, b): i64 {
 fn main(): i64 {
     args_init();
     if (argc() < 2) {
-        prints("usage: tcp-syn-probe <iface> [dst_ip] [src_ip] [gateway_ip] [dst_port]\n");
+        prints("usage: tcp-syn-probe <iface> [dst_ip] [src_ip] [gateway_ip] [dst_port] [gateway_mac]\n");
         prints("  Sends a byte-faithful AGNOS SYN (1.1.1.1:80 from .222) via Linux's\n");
         prints("  r8169 (AF_PACKET, no VFIO) and watches for the SYN+ACK on the wire.\n");
         prints("  SYN+ACK -> path+construction GOOD, AGNOS unicast RX is the blocker.\n");
@@ -376,9 +387,8 @@ fn main(): i64 {
     # ---- Phase 1: resolve the gateway MAC (who-has gateway_ip) ----
     var gw_mac[8];
     var gw_known = 0;
-    # default fallback = the Araknis gateway confirmed on the FB (d4:6a:91:xx:xx:xx)
-    store8(&gw_mac + 0, 0xD4); store8(&gw_mac + 1, 0x6A); store8(&gw_mac + 2, 0x91);
-    store8(&gw_mac + 3, 0x00); store8(&gw_mac + 4, 0x00); store8(&gw_mac + 5, 0x00);
+    # a gateway that does not answer who-has: its address as the sixth argument
+    if (argc() >= 7) { if (parse_mac(argv(6), &gw_mac) != 0) { prints("ERROR: not a hardware address\n"); syscall(3, fd); return 6; } }
 
     var arp_sa[20];
     make_sockaddr_ll(&arp_sa, ifindex, ETH_P_ARP, &bcast);
@@ -403,8 +413,12 @@ fn main(): i64 {
             gw_known = 1; break;
         } }
     }
+    if (gw_known == 0) { if (argc() < 7) {
+        prints("ERROR: the gateway did not answer; give its address as the sixth argument\n");
+        syscall(3, fd); return 6;
+    } }
     prints("  gw mac   = "); print_mac(&gw_mac);
-    if (gw_known == 1) { prints("  (resolved)\n"); } else { prints("  (default fallback)\n"); }
+    if (gw_known == 1) { prints("  (resolved)\n"); } else { prints("  (as given)\n"); }
 
     # ---- Phase 2: build the byte-faithful AGNOS SYN ----
     var syn[128];

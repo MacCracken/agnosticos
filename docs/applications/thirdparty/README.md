@@ -9,7 +9,7 @@
 
 ## OS — Ships with ISO *(Linux-era plan)*
 
-> ⚠ **Superseded as the ISO plan.** This list predates the sovereign ISO decision: the Stage-4 base image's rootfs manifest (decided 2026-06-01 — [`iso-stage4-plan.md`](../../development/iso-stage4-plan.md) § Base-OS manifest) ships only statically-linked sovereign Cyrius tool binaries, none of the packages below. They remain zugot recipes for a Linux host. The sovereign desktop compositor, aethersafha, speaks setu, not Wayland; foreign apps reach it only through mehman's swallow stage, which is post-MVP.
+> ⚠ **Superseded as the ISO plan.** This list predates the sovereign ISO decision: the Stage-4 base image's rootfs manifest (decided 2026-06-01 — [`iso-stage4-plan.md`](../../archive/iso-stage4-plan.md) § Base-OS manifest) ships only statically-linked sovereign Cyrius tool binaries, none of the packages below. They remain zugot recipes for a Linux host. The sovereign desktop compositor, aethersafha, speaks setu, not Wayland; foreign apps reach it only through mehman's swallow stage, which is post-MVP.
 
 | App | Package | Recipe | Notes |
 |-----|---------|--------|-------|

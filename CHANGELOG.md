@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — the development docs are public again (2026-12-30)
+
+- **`docs/development/` and `CLAUDE.md` are tracked,** as they were until July. One folder in it stays private, `docs/development/ignore/`: photos and network captures from the hardware, raw working data, and plans that name people or money.
+- **The hardware test log is one short page** (`docs/development/iron-nuc-zen-log.md`, 51 KB): how a run is done, one line for each of about 200 runs, what is known, ruled out and open, and the latest four in full. The five logs it replaces had 2.7 MB; they are kept in the private folder with the photos. Seven finished plans and cards went to `docs/archive/`.
+- Addresses and serial numbers of devices are masked in the hardware logs, with every line as long as before. Links into the private folder work only where it exists.
+
 ### Changed — a sweep of what has moved (2026-12-30)
 
 - **Every version in the registries is the published one again:** 18 libraries, and drishti, cyrius-doom, cyrius-mine-cart and muharrir among the pre-1.0 projects. drishti went from 0.9.6 to 0.11.3: it decodes H.264, H.265, VP8 and VP9 now, each held to the published test streams.

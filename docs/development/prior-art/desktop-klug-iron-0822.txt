@@ -1,0 +1,790 @@
+fb: w=0xa00 h=0x5a0 pitch=0x2800 phys=0xd0000000 size=0xe10000 mode=0x1
+AGNOS kernel v1.56.46
+64-bit long mode
+KASLR: kernel_base=100000
+RAM: usable=62304MB top=1030000000
+GDT loaded
+TSS loaded (ring 3 ready)
+IDT loaded
+PIC remapped
+Timer ISR installed
+APIC: id=0 timer active
+LAPIC: reload=998150
+SMP: 1 CPUs online
+Keyboard scancode tables installed (US QWERTY, USB HID)
+Page tables: 1024MB mapped
+SSE enabled
+PMM: 63488 free / 65536 pages
+PMM: alloc_top=65535
+PMM: 2mb_top_region=31601
+directmap: >256MB OK (kernel CR3)
+kernel CR3: own PML4 (0x1000)
+pmm: bitmap-dm OK free2mb=31131
+KASLR: pmm_next_free=2104
+PMM test: 16172737 free
+VMM: 57005 (expect 57005)
+Heap initialized
+Devices registered
+boot_info: initramfs=0x0 sz=0x0
+boot_info: cmdline=0x0 rsdp=0xcc597014
+ACPI: RSDP at 983056
+acpi: fadt revision 6, length 276
+acpi: power control pm1a 804 pm1b 0 width 2
+acpi: reset register space 1 address b2 value be
+acpi: dsdt at cc3df000
+acpi: firmware handoff port b2 enable a0
+acpi: sleep type a 5 b 0
+PCI: 32 devices
+amdvi: cap@64 mmio=4247781376 en=1
+amdvi: disabled, ctrl_rb=0
+xhci: MSI-X enabled (no function-mask)
+xhci: found at 4237295616, ver=272, 64 slots, 6 ports
+xhci: caplen=32 csz=1 ac64=1 intrs=8
+xhci: dboff=1440 rtsoff=1152 xecp=616
+xhci: scratchpad bufs=2
+xhci: USBLEGSUP already OS-owned
+xhci: dev_notifications enabled
+xhci: halted, reset clean
+xhci: scratchpad ready, array=268165120
+xhci: controller running, HCH=0, ERDP=268148736
+xhci: port 2 connected, FS, slot=1, VID=1452 PID=591, class=0
+hid: keyboard layer initialized
+hid: keyboard configured, boot protocol on, EP=129, polling 8-byte reports
+hid: mouse configured, boot protocol on, EP=130 interface=1
+hid: boot-mouse interfaces bound: 1
+r8169: found at 0xfcf04000
+r8169: MAC=b0:41:6f:xx:xx:xx
+r8169: chip-rev byte=0x57
+r8169: reset OK
+r8169: PHY link up (preserved from BIOS)
+r8169: link up or async
+r8169: RX ring up (64 desc x 2KB buf)
+r8169: RX MSI armed -> IDT vector 0x50
+r8169: TX ring up (16 desc x 2KB buf)
+Wall clock: RTC seed Unix 1787442563
+nvme: found at 4241489920, version=1.4.0
+nvme: MQES=65535 DSTRD=0 TO=255x500ms CSS_NVM=1 MPSMIN=0 MPSMAX=0
+nvme: controller disabled, RDY=0
+nvme: admin queue ready, CC.EN=1 RDY=1
+nvme: VID=49321 SSVID=49321 NN=1 MDTS=6
+nvme: model='CT1000P3PSSD8                           '
+nvme: serial='2320E6xxxxxx        '
+nvme: firmware='P9CR40A '
+nvme: ns1 NSZE=1953525168 LBAS=512B size=953869MB
+nvme: I/O queue 1 ready (64 entries SQ+CQ)
+nvme: ns1 LBA0 first 8 bytes: 0 0 0 0 0 0 0 0
+nvme: registered as block_dev (1953525168 LBAs x 512B)
+hda: found 1022:15e3 OSS=4 ISS=4 v1.0
+hda: reset OK, codecs=0x0001
+hda: codec0 vendor=0x10ec0897 nodes=1
+hda: afg 0x01 dacs=7 pins=14 outpins=10
+hda: route pin=0x1b dac=0x02 dev=2 path=2 digi=0
+hda: output path enabled
+hda: stream sd=0x100 tag=1 fifos=128 lpib=384
+hda: stream running (LPIB advancing)
+hda: ctl1 NOT PROBED -- this kernel was built without HDA_HDMI, so there is no
+hda:      HDMI/DP audio controller and no HDMI audio path. Not a hardware fact.
+gpu: found 1002:1638 [AMD gfx90c/DCN2.1] BAR5=0xfcb00000 UC
+gpu: 3072MB VRAM
+gpu: register aperture mapped
+gpu: console geometry matched to surface 800x600 pitch 3328 bytes
+gpu: firmware not resident, loading via PSP
+gpu: PSP secure memory region ready
+ahci: found at 4240441344, version=1.769
+ahci: NP=1 NCS=32 ISS=3 SAM=1 SSS=0 SNCQ=1 S64A=1
+ahci: GHC=2147483648 PI=1
+ahci: port 0 DET=3 SPD=3 SIG=257 (SATA)
+ahci: port 0 initialized (CL @ 267722752, FIS @ 267718656)
+ahci: port 0 model='WD Blue SA510 2.5 2TB' serial='24313QDxxxxx' fw='530400WD'
+ahci: port 0 LBA48=3907029168 sectors (1907729 MiB)
+ahci: port 0 LBA0 first 8 bytes: 0 0 0 0 0 0 0 0
+ahci: port 0 model='WD Blue SA510 2.5 2TB' serial='24313QDxxxxx' fw='530400WD'
+ahci: port 0 LBA48=3907029168 sectors (1907729 MiB)
+ahci: registered as secondary block_dev (port 0, 3907029168 LBAs x 512B; NVMe primary)
+gpt: present, first=34 last=1953525134 parts=3/128 hdr-CRC-OK arr-CRC-OK
+partitions (3 active / 128 reserved):
+  [0] EFI System AGNOS-BOOT  LBA 2048-524287 (255 MiB)
+  [1] Linux FS agnos-fs  LBA 524288-52953087 (25600 MiB)
+  [2] MSFT Basic fstest  LBA 52953088-54001663 (512 MiB)
+VFS initialized
+ext2: probe matched backend=2 partition_lba=524288
+ext2: mounted (blocksize=4096, inode_size=256, inodes_per_group=8192)
+jbd2: clean journal ino=8 size=32768 seq=1763
+fat: mounted FAT32 backend=2 partition_lba=52953088
+modeset: no latch -- proceeding
+modeset: latch ready ino=181
+modeset: latch consts BLOCKED=1 ARMED=1 TOKEN=1297040453
+klug: spill file ready at /klug.txt
+gpu: display pipe 0 live (scanout matches framebuffer)
+gpu: scanout surface 800x600 pitch 832px pixfmt 8
+gpu: display link 2560x1440 total 2720x1481 blanking 160x41
+modeset: native pre-state viewport 800x600 pitch 832 scl_mode 1 target 2560x1440 pitch 2560
+modeset: latch flushed
+modeset: latch armed at site=11 ticks=0
+modeset: native -- OTG_MASTER_EN 0 (disabling pipe; panel blanks briefly)
+modeset: native -- frame count 888 -> 0 stopped 1
+modeset: native -- OTG_MASTER_EN 1 (re-enabling pipe)
+modeset: native -- resumed 1 frame count 8 underflow 1 -> 1
+modeset: NATIVE OK -- pipe scanning 2560x1440 pitch 2560 px, scaler in BYPASS
+modeset: EYE-CHECK THE PANEL. The frame counter free-runs off the PLL and
+modeset: advances on a black screen too -- it proves the envelope, not the picture.
+gpu: boot console is NATIVE -- 2560x1440 scanout, scaler bypassed
+modeset: pan arming -- console 2560x1440 pitch 10240 software scroll costs 14400 KB per line
+modeset: latch flushed
+modeset: latch armed at site=12 ticks=0
+modeset: PAN ARMED -- scroll is now one address write + 320 KB, reset every 45 lines
+modeset: EYE-CHECK: type something that scrolls. Text must scroll cleanly with
+modeset: no tearing band, no duplicated row, and no garbage at the bottom.
+gpu: boot console PANS in hardware -- scroll is one address write
+gpu: RLC firmware loaded (PSP-validated)
+gpu: loading CP/MEC firmware...
+gpu: CP/MEC firmware loaded (5/5, PSP-validated)
+gpu: starting compute engines...
+gpu: compute engines online (idle)
+gpu: firmware already resident (engines running)
+gpu: probing memory controller...
+gpu: no GART page tables
+gpu: memory pipe disabled (enabling caches)
+gpu: memory: UMA carveout via framebuffer aperture
+gpu: memory controller ready (L2 on, idle)
+gpu: compute queue ready (MEC1)
+gpu: command ring active
+gpu: edge rasteriser cap 256 edges
+gpu: GPU-to-CPU coherence verified
+gpu: compute shader executed
+gpu: parallel compute online (64 threads)
+gpu: kernarg compute online (64 operand reads)
+gpu: reduction-loop compute online (64 dot products)
+gpu: integer matmul online (8x8, bit-correct vs CPU)
+gpu: f64 matmul online (8x8, bit-correct vs CPU)
+gpu: f64 matmul rosnet-bit-correct (8x8, rounding)
+gpu: display vblank pacing online (frame counter + blank)
+gpu: display link 2560x1440 total 2720x1481 blanking 160x41
+gpu: display refresh 59951 mHz, windows agree within 10 ppm
+gpu: display pixel clock 241502 kHz, 11 ppm from the 241500 kHz step
+SYSCALL/SYSRET initialized
+Stack canary initialized
+Interrupts enabled
+tsc: 3194 cycles per microsecond (measured over 50 ms of live ticks)
+r8169: receiver ring healthy at sti, no restart needed
+Timer ticks before sched: 12
+Activating scheduler...
+smp: cpus online: 4
+dhcp: DISCOVER
+r8169: RX MSI LIVE (first hardware IRQ serviced, vector 0x50)
+dhcp: OFFER ip=192.168.1.198
+dhcp: REQUEST
+dhcp: ACK ip=192.168.1.198 gw=192.168.1.1 mask=255.255.255.0 dns=192.168.1.1
+arp: request -> gateway
+arp: REPLY gw_mac=d4:6a:91:xx:xx:xx
+net: L2 OK -- gateway MAC cached
+Launching kybernet...
+kybernet: starting init
+kybernet: 5 processes
+kybernet: 16171592 free pages
+kybernet: exec /bin/agnsh
+agnoshi 1.8.9
+AI-native shell -- type a natural-language command, or 'exit' to quit.
+Built-ins: help, version, mode, history, clear, exit, reboot, poweroff, halt
+Files: cp mv rm ls mkdir rmdir touch echo wc find grep (kriya) - owl FILE (cat)   Run: run
+
+[ASSIST] > hid: first keyboard report dispatched via the endpoint registry
+aethersf afha --bandbg
+aethersafha: AI-augmented AGNOS compositor (Cyrius port)
+aethersafha: --bandbg -- BANDED background clear forced back on the GPU path.
+aethersafha: this REINTRODUCES the 0.16.18 flicker on purpose, to price it.
+aethersafha: #92 op-support mask, then blend/glyph usable:
+130911
+1
+1
+aethersafha: gpu back buffer and slot budget
+2560
+1440
+16
+aethersafha: #92 is BATCHED -- a failure means an indeterminate prefix landed
+aethersafha: bhumi backend up
+aethersafha: screen size read from the kernel
+2560
+1440
+security-ui: initialized 6 permission definitions
+aethersafha: desktop up — windows:
+0
+aethersafha: a11y nodes synced:
+0
+aethersafha: launcher ready -- F2 lists the apps, nothing pre-loaded
+ptrscan: first call from ring 3
+aethersafha: input poll delivered its first event
+aethersafha: frame path -> GPU (flips so far):
+0
+aethersafha: damage band changed (valid, y, h):
+0
+0
+0
+aethersafha: band invalidated (bg, last_bg, wp_serial, last_wp):
+723982
+-1
+1
+-1
+aethersafha: chrome fills are on the GPU (#88 gpu_fill_rect) -- the #39 blit is gone
+aethersafha: chrome text is on the shader cores (#92 op 0x03 GLYPH_1BPP)
+aethersafha: the pointer is a real arrow on the shader cores (two #92 op 0x03 masks)
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+aethersafha: first key-down seen
+aethersafha: launcher opened
+aethersafha: damage band changed (valid, y, h):
+1
+458
+94
+aethersafha: launching from the launcher:
+9992724
+aethersafha: client spawned on a placed channel
+5
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+puka: terminal up -- 80x24, shell on a pty
+puka: first present ok
+aethersafha: setu client presented surface
+1
+aethersafha: damage band changed (valid, y, h):
+1
+0
+552
+aethersafha: damage band changed (valid, y, h):
+1
+0
+464
+aethersafha: damage band changed (valid, y, h):
+1
+50
+414
+aethersafha: frame cost us THIS WINDOW (frames, frame, clear, clear pct, dropped):
+240
+63787
+0
+0
+0
+aethersafha: key usage seen:
+15
+aethersafha: forwarded a key to the focused client
+puka: key received
+aethersafha: key usage seen:
+22
+puka: key received
+aethersafha: key usage seen:
+40
+puka: key received
+puka: line sent to the shell
+puka: key received
+puka: key received
+puka: key received
+puka: key received
+puka: key received
+aethersafha: key usage seen:
+44
+puka: key received
+aethersafha: key usage seen:
+45
+puka: key received
+puka: key received
+puka: key received
+aethersafha: key usage seen:
+19
+puka: key received
+aethersafha: key usage seen:
+26
+puka: key received
+aethersafha: key usage seen:
+7
+puka: key received
+puka: key received
+aethersafha: frame cost us THIS WINDOW (frames, frame, clear, clear pct, dropped):
+480
+150387
+0
+0
+0
+aethersafha: quit on a key, usage then frame:
+41
+545
+aethersafha: key usage seen:
+41
+aethersafha: at exit — clients told to close:
+puka: compositor closed the window -- exiting
+1
+aethersafha: at exit — frames, then apps that connected:
+546
+1
+aethersafha: frame loop ok
+klug: the console was covered by this run -- spilled 10973 bytes to /klug.txt
+[ASSIST] > aethersafg ha --   
+aethersafha: AI-augmented AGNOS compositor (Cyrius port)
+aethersafha: #92 op-support mask, then blend/glyph usable:
+130911
+1
+1
+aethersafha: gpu back buffer and slot budget
+2560
+1440
+16
+aethersafha: #92 is BATCHED -- a failure means an indeterminate prefix landed
+aethersafha: bhumi backend up
+aethersafha: screen size read from the kernel
+2560
+1440
+security-ui: initialized 6 permission definitions
+aethersafha: desktop up — windows:
+0
+aethersafha: a11y nodes synced:
+0
+aethersafha: launcher ready -- F2 lists the apps, nothing pre-loaded
+aethersafha: input poll delivered its first event
+aethersafha: frame path -> GPU (flips so far):
+0
+aethersafha: damage band changed (valid, y, h):
+0
+0
+0
+aethersafha: band invalidated (bg, last_bg, wp_serial, last_wp):
+723982
+-1
+1
+-1
+aethersafha: chrome fills are on the GPU (#88 gpu_fill_rect) -- the #39 blit is gone
+aethersafha: chrome text is on the shader cores (#92 op 0x03 GLYPH_1BPP)
+aethersafha: the pointer is a real arrow on the shader cores (two #92 op 0x03 masks)
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+aethersafha: first key-down seen
+aethersafha: launcher opened
+aethersafha: damage band changed (valid, y, h):
+1
+458
+94
+aethersafha: launching from the launcher:
+9992724
+aethersafha: client spawned on a placed channel
+5
+puka: terminal up -- 80x24, shell on a pty
+puka: first present ok
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+aethersafha: setu client presented surface
+1
+aethersafha: damage band changed (valid, y, h):
+1
+0
+552
+aethersafha: damage band changed (valid, y, h):
+1
+0
+464
+aethersafha: damage band changed (valid, y, h):
+1
+50
+414
+aethersafha: key usage seen:
+15
+aethersafha: forwarded a key to the focused client
+puka: key received
+aethersafha: key usage seen:
+22
+puka: key received
+aethersafha: key usage seen:
+40
+puka: key received
+puka: line sent to the shell
+puka: key received
+puka: key received
+puka: key received
+aethersafha: launcher opened
+aethersafha: damage band changed (valid, y, h):
+1
+50
+502
+aethersafha: launching from the launcher:
+9992739
+aethersafha: client spawned on a placed channel
+7
+crab: listed 54 entries in /bin
+crab: listed 121 entries in /
+crab: dual-pane file-manager UI presented over setu
+aethersafha: setu client presented surface
+2
+aethersafha: compositing a client surface with #92 op 0x01 (shader blend)
+aethersafha: damage band changed (valid, y, h):
+1
+0
+552
+aethersafha: damage band changed (valid, y, h):
+1
+0
+540
+aethersafha: damage band changed (valid, y, h):
+1
+50
+490
+aethersafha: key usage seen:
+81
+crab: key received
+aethersafha: key usage seen:
+79
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+crab: key received
+aethersafha: quit on a key, usage then frame:
+41
+197
+aethersafha: key usage seen:
+41
+aethersafha: at exit — clients told to close:crab: compositor closed the window -- exiting
+
+puka: compositor closed the window -- exiting
+2
+aethersafha: at exit — frames, then apps that connected:
+198
+2
+aethersafha: frame loop ok
+klug: the console was covered by this run -- spilled 14336 bytes to /klug.txt
+[ASSIST] > aethersafha --bang dbg
+aethersafha: AI-augmented AGNOS compositor (Cyrius port)
+aethersafha: --bandbg -- BANDED background clear forced back on the GPU path.
+aethersafha: this REINTRODUCES the 0.16.18 flicker on purpose, to price it.
+aethersafha: #92 op-support mask, then blend/glyph usable:
+130911
+1
+1
+aethersafha: gpu back buffer and slot budget
+2560
+1440
+16
+aethersafha: #92 is BATCHED -- a failure means an indeterminate prefix landed
+aethersafha: bhumi backend up
+aethersafha: screen size read from the kernel
+2560
+1440
+security-ui: initialized 6 permission definitions
+aethersafha: desktop up — windows:
+0
+aethersafha: a11y nodes synced:
+0
+aethersafha: launcher ready -- F2 lists the apps, nothing pre-loaded
+aethersafha: input poll delivered its first event
+aethersafha: frame path -> GPU (flips so far):
+0
+aethersafha: damage band changed (valid, y, h):
+0
+0
+0
+aethersafha: band invalidated (bg, last_bg, wp_serial, last_wp):
+723982
+-1
+1
+-1
+aethersafha: chrome fills are on the GPU (#88 gpu_fill_rect) -- the #39 blit is gone
+aethersafha: chrome text is on the shader cores (#92 op 0x03 GLYPH_1BPP)
+aethersafha: the pointer is a real arrow on the shader cores (two #92 op 0x03 masks)
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+aethersafha: first key-down seen
+aethersafha: launcher opened
+aethersafha: damage band changed (valid, y, h):
+1
+458
+94
+aethersafha: launching from the launcher:
+9992739
+aethersafha: client spawned on a placed channel
+5
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+crab: listed 54 entries in /bin
+crab: listed 121 entries in /
+crab: dual-pane file-manager UI presented over setu
+aethersafha: setu client presented surface
+1
+aethersafha: compositing a client surface with #92 op 0x01 (shader blend)
+aethersafha: damage band changed (valid, y, h):
+1
+0
+552
+aethersafha: damage band changed (valid, y, h):
+1
+0
+300
+aethersafha: damage band changed (valid, y, h):
+1
+50
+250
+aethersafha: launcher opened
+aethersafha: damage band changed (valid, y, h):
+1
+50
+502
+aethersafha: launching from the launcher:
+9992724
+aethersafha: client spawned on a placed channel
+7
+puka: terminal up -- 80x24, shell on a pty
+puka: first present ok
+aethersafha: damage band changed (valid, y, h):
+1
+50
+250
+aethersafha: setu client presented surface
+2
+aethersafha: damage band changed (valid, y, h):
+1
+0
+414
+aethersafha: damage band changed (valid, y, h):
+1
+0
+704
+aethersafha: damage band changed (valid, y, h):
+1
+50
+654
+aethersafha: frame cost us THIS WINDOW (frames, frame, clear, clear pct, dropped):
+240
+67466
+0
+0
+0
+aethersafha: key usage seen:
+25
+aethersafha: forwarded a key to the focused client
+puka: key received
+aethersafha: key usage seen:
+8
+puka: key received
+aethersafha: key usage seen:
+21
+puka: key received
+aethersafha: key usage seen:
+22
+puka: key received
+aethersafha: key usage seen:
+12
+puka: key received
+aethersafha: key usage seen:
+18
+puka: key received
+aethersafha: key usage seen:
+17
+puka: key received
+aethersafha: key usage seen:
+40
+puka: key received
+puka: line sent to the shell
+aethersafha: key usage seen:
+15
+puka: key received
+puka: key received
+puka: key received
+aethersafha: quit on a key, usage then frame:
+41
+364
+aethersafha: key usage seen:
+41
+aethersafha: at exit — clients told to close:puka: compositor closed the window -- exiting
+crab: compositor closed the window -- exiting
+
+2
+aethersafha: at exit — frames, then apps that connected:
+365
+2
+aethersafha: frame loop ok
+klug: the console was covered by this run -- spilled 17867 bytes to /klug.txt
+[ASSIST] > klug > aebb and.txt
+[ASSIST] > aethersafha --bandbg
+aethersafha: AI-augmented AGNOS compositor (Cyrius port)
+aethersafha: --bandbg -- BANDED background clear forced back on the GPU path.
+aethersafha: this REINTRODUCES the 0.16.18 flicker on purpose, to price it.
+aethersafha: #92 op-support mask, then blend/glyph usable:
+130911
+1
+1
+aethersafha: gpu back buffer and slot budget
+2560
+1440
+16
+aethersafha: #92 is BATCHED -- a failure means an indeterminate prefix landed
+aethersafha: bhumi backend up
+aethersafha: screen size read from the kernel
+2560
+1440
+security-ui: initialized 6 permission definitions
+aethersafha: desktop up — windows:
+0
+aethersafha: a11y nodes synced:
+0
+aethersafha: launcher ready -- F2 lists the apps, nothing pre-loaded
+aethersafha: input poll delivered its first event
+aethersafha: frame path -> GPU (flips so far):
+0
+aethersafha: damage band changed (valid, y, h):
+0
+0
+0
+aethersafha: band invalidated (bg, last_bg, wp_serial, last_wp):
+723982
+-1
+1
+-1
+aethersafha: chrome fills are on the GPU (#88 gpu_fill_rect) -- the #39 blit is gone
+aethersafha: chrome text is on the shader cores (#92 op 0x03 GLYPH_1BPP)
+aethersafha: the pointer is a real arrow on the shader cores (two #92 op 0x03 masks)
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+aethersafha: first key-down seen
+aethersafha: launcher opened
+aethersafha: damage band changed (valid, y, h):
+1
+458
+94
+aethersafha: launching from the launcher:
+9992724
+aethersafha: client spawned on a placed channel
+5
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+puka: terminal up -- 80x24, shell on a pty
+puka: first present ok
+aethersafha: setu client presented surface
+1
+aethersafha: damage band changed (valid, y, h):
+1
+0
+552
+aethersafha: damage band changed (valid, y, h):
+1
+0
+464
+aethersafha: damage band changed (valid, y, h):
+1
+50
+414
+aethersafha: closed a window and sent SETU_CLOSE to its client
+aethersafha: key usage seen:
+61
+puka: compositor closed the window -- exiting
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+aethersafha: frame cost us THIS WINDOW (frames, frame, clear, clear pct, dropped):
+240
+31097
+0
+0
+0
+aethersafha: launcher opened
+aethersafha: damage band changed (valid, y, h):
+1
+50
+502
+aethersafha: damage band changed (valid, y, h):
+1
+458
+94
+aethersafha: launching from the launcher:
+9992724
+aethersafha: client spawned on a placed channel
+7
+aethersafha: damage band changed (valid, y, h):
+1
+0
+0
+puka: terminal up -- 80x24, shell on a pty
+puka: first present ok
+aethersafha: setu client presented surface
+2
+aethersafha: damage band changed (valid, y, h):
+1
+0
+552
+aethersafha: damage band changed (valid, y, h):
+1
+0
+704
+aethersafha: key usage seen:
+62
+aethersafha: frame path -> CPU, the plan demoted (flips so far):
+1
+aethersafha: damage band changed (valid, y, h):
+1
+0
+1440
+puka: resized by the compositor -- grid 320x88 cells, 2560x1408 px
+aethersafha: client re-attached at a new size (w, then h):
+2560
+1408
+aethersafha: key usage seen:
+11
+aethersafha: forwarded a key to the focused client
+puka: key received
+aethersafha: key usage seen:
+15
+puka: key received
+aethersafha: key usage seen:
+19
+puka: key received
+aethersafha: key usage seen:
+42
+puka: key received
+puka: key received
+puka: key received
+puka: key received
+aethersafha: key usage seen:
+8
+puka: key received
+puka: key received
+puka: key received
+aethersafha: key usage seen:
+40
+puka: key received
+puka: line sent to the shell
+aethersafha: quit on a key, usage then frame:
+41
+384
+aethersafha: key usage seen:
+41
+aethersafha: at exit — clients told to close:
+1
+aethersafha: at exit — frames, then apps that connected:
+385
+2
+aethersafha: frame loop ok
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               

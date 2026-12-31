@@ -1,0 +1,224 @@
+fb: w=0xa00 h=0x5a0 pitch=0x2800 phys=0xd0000000 size=0xe10000 mode=0x1
+[    0.000000] AGNOS kernel v1.57.1
+[    0.000000] 64-bit long mode
+[    0.000000] KASLR: kernel_base=100000
+[    0.000000] RAM: usable=62304MB top=1030000000
+[    0.000000] GDT loaded
+[    0.000000] TSS loaded (ring 3 ready)
+[    0.000000] tss: I/O map base at 0x66 OK - no ring-3 port access
+[    0.000000] IDT loaded
+[    0.000000] PIC remapped
+[    0.000000] Timer ISR installed
+[    0.000000] tss: #DF has IST1 on the direct map OK
+[    0.543698] APIC: id=0 timer active
+[    0.543831] LAPIC: reload=998159
+[    0.543956] SMP: 1 CPUs online
+[    0.544074] Keyboard scancode tables installed (US QWERTY, USB HID)
+[    0.544319] Page tables: 1024MB mapped
+[    0.544463] SSE enabled
+[    0.544562] tlb: handshake primitives OK
+[    0.544717] PMM: 63488 free / 65536 pages
+[    0.544880] PMM: alloc_top=65535
+[    0.545791] PMM: 2mb_top_region=31601
+[    0.546454] directmap: >256MB OK (kernel CR3)
+[    1.709578] kernel CR3: own PML4 (0x1000)
+[    1.709716] pmm: bitmap-dm OK free2mb=31129
+[    1.824453] KASLR: pmm_next_free=2837
+[    1.824606] PMM test: 16171713 free
+[    1.824753] VMM: 57005 (expect 57005)
+[    1.824905] Heap initialized
+[    1.825029] Devices registered
+[    1.825156] boot_info: initramfs=0x0 sz=0x0
+[    1.825330] boot_info: cmdline=0x0 rsdp=0xcc597014
+[    1.825652] ACPI: RSDP at 983056
+[    1.825791] acpi: fadt revision 6, length 276
+[    1.825972] acpi: power control pm1a 804 pm1b 0 width 2
+[    1.826189] acpi: reset register space 1 address b2 value be
+[    1.826424] acpi: dsdt at cc3df000
+[    1.826565] acpi: firmware handoff port b2 enable a0
+[    1.826771] acpi: sleep type a 5 b 0
+[    1.836472] PCI: 32 devices
+[    1.836583] amdvi: cap@64 mmio=4247781376 en=1
+[    1.836754] amdvi: disabled, ctrl_rb=0
+[    1.836908] xhci: MSI-X enabled (no function-mask)
+[    1.837092] xhci: found at 4237295616, ver=272, 64 slots, 6 ports
+[    1.837325] xhci: caplen=32 csz=1 ac64=1 intrs=8
+[    1.837501] xhci: dboff=1440 rtsoff=1152 xecp=616
+[    1.837685] xhci: scratchpad bufs=2
+[    1.837844] xhci: USBLEGSUP already OS-owned
+[    1.838058] xhci: dev_notifications enabled
+[    1.838217] xhci: halted, reset clean
+[    1.838364] xhci: scratchpad ready, array=268165120
+[    1.838569] xhci: controller running, HCH=0, ERDP=268148736
+[    1.904590] xhci: port 2 connected, FS, slot=1, VID=1452 PID=591, class=0
+[    1.904864] hid: keyboard layer initialized
+[    1.916577] hid: keyboard configured, boot protocol on, EP=129, polling 8-byte reports
+[    1.923577] hid: mouse configured, boot protocol on, EP=130 interface=1
+[    1.926647] hid: boot-mouse interfaces bound: 1
+[    1.979496] r8169: found at 0xfcf04000
+[    1.979639] r8169: MAC=b0:41:6f:xx:xx:xx
+[    1.979789] r8169: chip-rev byte=0x57
+[    1.979928] r8169: reset OK
+[    1.980145] r8169: PHY link up (preserved from BIOS)
+[    1.980334] r8169: link up or async
+[    1.980493] r8169: RX ring up (64 desc x 2KB buf)
+[    2.029546] r8169: RX MSI armed -> IDT vector 0x50
+[    2.029728] r8169: TX ring up (16 desc x 2KB buf)
+[    2.029932] Wall clock: RTC seed Unix 1788908536
+[    2.030129] nvme: found at 4241489920, version=1.4.0
+[    2.030324] nvme: MQES=65535 DSTRD=0 TO=255x500ms CSS_NVM=1 MPSMIN=0 MPSMAX=0
+[    2.031864] nvme: controller disabled, RDY=0
+[    2.032546] nvme: admin queue ready, CC.EN=1 RDY=1
+[    2.033252] nvme: VID=49321 SSVID=49321 NN=1 MDTS=6
+[    2.033438] nvme: model='CT1000P3PSSD8                           '
+[    2.033674] nvme: serial='2320E6xxxxxx        '
+[    2.033846] nvme: firmware='P9CR40A '
+[    2.034406] nvme: ns1 NSZE=1953525168 LBAS=512B size=953869MB
+[    2.036592] nvme: I/O queue 1 ready (64 entries SQ+CQ)
+[    2.037103] nvme: ns1 LBA0 first 8 bytes: 0 0 0 0 0 0 0 0
+[    2.037332] nvme: registered as block_dev (1953525168 LBAs x 512B)
+[    2.037597] hda: found 1022:15e3 OSS=4 ISS=4 v1.0
+[    2.039644] hda: reset OK, codecs=0x0001
+[    2.039932] hda: codec0 vendor=0x10ec0897 nodes=1
+[    2.042371] hda: afg 0x01 dacs=7 pins=14 outpins=10
+[    2.048931] hda: route pin=0x1b dac=0x02 dev=2 path=2 digi=0
+[    2.049127] hda: output path enabled
+[    2.051411] hda: stream sd=0x100 tag=1 fifos=128 lpib=384
+[    2.051597] hda: stream running (LPIB advancing)
+[    2.051753] hda: ctl1 NOT PROBED -- this kernel was built without HDA_HDMI, so there is no
+[    2.052042] hda:      HDMI/DP audio controller and no HDMI audio path. Not a hardware fact.
+[    2.052353] gpu: found 1002:1638 [AMD gfx90c/DCN2.1] BAR5=0xfcb00000 UC
+[    2.052606] gpu: 3072MB VRAM
+[    2.052716] gpu: register aperture mapped
+[    5.710788] gpu: console geometry matched to surface 800x600 pitch 3328 bytes
+[    5.775352] gpu: firmware not resident, loading via PSP
+[    5.882375] gpu: PSP secure memory region ready
+[    5.947485] ahci: found at 4240441344, version=1.769
+[    6.010886] ahci: NP=1 NCS=32 ISS=3 SAM=1 SSS=0 SNCQ=1 S64A=1
+[    6.074617] ahci: GHC=2147483648 PI=1
+[    6.137499] ahci: port 0 DET=3 SPD=3 SIG=257 (SATA)
+[    6.200941] ahci: port 0 initialized (CL @ 267722752, FIS @ 267718656)
+[    6.265662] ahci: port 0 model='WD Blue SA510 2.5 2TB' serial='24313QDxxxxx' fw='530400WD'
+[    6.330434] ahci: port 0 LBA48=3907029168 sectors (1907729 MiB)
+[    6.394961] ahci: port 0 LBA0 first 8 bytes: 0 0 0 0 0 0 0 0
+[    6.458733] ahci: port 0 model='WD Blue SA510 2.5 2TB' serial='24313QDxxxxx' fw='530400WD'
+[    6.523500] ahci: port 0 LBA48=3907029168 sectors (1907729 MiB)
+[    6.587289] ahci: registered as secondary block_dev (port 0, 3907029168 LBAs x 512B; NVMe primary)
+[    6.715883] gpt: present, first=34 last=1953525134 parts=3/128 hdr-CRC-OK arr-CRC-OK
+[    6.780436] partitions (3 active / 128 reserved):
+[    6.844333]   [0] EFI System AGNOS-BOOT  LBA 2048-524287 (255 MiB)
+[    6.908272]   [1] Linux FS agnos-fs  LBA 524288-52953087 (25600 MiB)
+[    6.972236]   [2] MSFT Basic fstest  LBA 52953088-54001663 (512 MiB)
+[    7.036626] VFS initialized
+[    7.104766] ext2: probe matched backend=2 partition_lba=524288
+[    7.169142] ext2: mounted (blocksize=4096, inode_size=256, inodes_per_group=8192)
+[    7.234258] jbd2: clean journal ino=8 size=32768 seq=1809
+[    7.302423] fat: mounted FAT32 backend=2 partition_lba=52953088
+[    7.371671] modeset: no latch -- proceeding
+[    7.441252] modeset: latch ready ino=191
+[    7.504228] modeset: latch consts BLOCKED=1 ARMED=1 TOKEN=1297040453
+[    7.569587] klug: spill file ready at /klug.txt
+[    7.632880] gpu: display pipe 0 live (scanout matches framebuffer)
+[    7.696800] gpu: scanout surface 800x600 pitch 832px pixfmt 8
+[    7.760517] gpu: display link 2560x1440 total 2720x1481 blanking 160x41
+[    7.824583] modeset: native pre-state viewport 800x600 pitch 832 scl_mode 1 target 2560x1440 pitch 2560
+[    7.953892] modeset: latch flushed
+[    8.022341] modeset: latch armed at site=11 ticks=0
+[    8.086006] modeset: native -- OTG_MASTER_EN 0 (disabling pipe; panel blanks briefly)
+[    8.250678] modeset: native -- frame count 907 -> 0 stopped 1
+[    8.317416] modeset: native -- OTG_MASTER_EN 1 (re-enabling pipe)
+[    8.501431] modeset: native -- resumed 1 frame count 8 underflow 1 -> 1
+[    9.022574] modeset: NATIVE OK -- pipe scanning 2560x1440 pitch 2560 px, scaler in BYPASS
+[    9.034543] modeset: EYE-CHECK THE PANEL. The frame counter free-runs off the PLL and
+[    9.045976] modeset: advances on a black screen too -- it proves the envelope, not the picture.
+[    9.058714] gpu: boot console is NATIVE -- 2560x1440 scanout, scaler bypassed
+[    9.069108] modeset: pan arming -- console 2560x1440 pitch 10240 software scroll costs 14400 KB per line
+[    9.085556] modeset: latch flushed
+[    9.090845] modeset: latch armed at site=12 ticks=0
+[   10.766731] modeset: PAN ARMED -- scroll is now one address write + 320 KB, reset every 45 lines
+[   10.771563] modeset: EYE-CHECK: type something that scrolls. Text must scroll cleanly with
+[   10.776087] modeset: no tearing band, no duplicated row, and no garbage at the bottom.
+[   10.780424] gpu: boot console PANS in hardware -- scroll is one address write
+[   11.960385] gpu: RLC firmware loaded (PSP-validated)
+[   11.966617] gpu: loading CP/MEC firmware...
+[   12.044504] gpu: CP/MEC firmware loaded (5/5, PSP-validated)
+[   12.051091] gpu: starting compute engines...
+[   12.058052] gpu: compute engines online (idle)
+[   12.063970] gpu: firmware already resident (engines running)
+[   12.070579] gpu: probing memory controller...
+[   12.076451] gpu: no GART page tables
+[   12.081878] gpu: memory pipe disabled (enabling caches)
+[   12.088227] gpu: memory: UMA carveout via framebuffer aperture
+[   12.094983] gpu: memory controller ready (L2 on, idle)
+[   12.101443] gpu: compute queue ready (MEC1)
+[   12.207365] gpu: command ring active
+[   12.212806] gpu: edge rasteriser cap 256 edges
+[   12.220334] gpu: GPU-to-CPU coherence verified
+[   12.234179] gpu: compute shader executed
+[   12.239891] gpu: parallel compute online (64 threads)
+[   12.246211] gpu: kernarg compute online (64 operand reads)
+[   12.252809] gpu: reduction-loop compute online (64 dot products)
+[   12.259681] gpu: integer matmul online (8x8, bit-correct vs CPU)
+[   12.266553] gpu: f64 matmul online (8x8, bit-correct vs CPU)
+[   12.273363] gpu: f64 matmul rosnet-bit-correct (8x8, rounding)
+[   12.285069] gpu: display vblank pacing online (frame counter + blank)
+[   12.292150] gpu: display link 2560x1440 total 2720x1481 blanking 160x41
+[   14.036086] gpu: display refresh 59951 mHz, windows agree within 10 ppm
+[   14.043242] gpu: display pixel clock 241502 kHz, 11 ppm from the 241500 kHz step
+[   14.050863] syscall: stub 258 bytes of 2048
+[   14.056641] SYSCALL/SYSRET initialized
+[   14.062169] Stack canary initialized
+[   14.067603] Interrupts enabled
+[   14.124122] tsc: 3194 cycles per microsecond (measured over 50 ms of live ticks)
+[   14.138420] klog: log timebase OK -- 3194 cycles/us, agrees with tsc within 12%
+[   14.146009] r8169: receiver ring healthy at sti, no restart needed
+[   14.154123] Timer ticks before sched: 10
+[   14.159770] Activating scheduler...
+[   14.254149] smp: cpus online: 4
+[   14.266587] dhcp: DISCOVER
+[   14.273070] r8169: RX MSI LIVE (first hardware IRQ serviced, vector 0x50)
+[   15.270602] dhcp: OFFER ip=192.168.1.125
+[   15.304368] dhcp: REQUEST
+[   15.309239] dhcp: ACK ip=192.168.1.125 gw=192.168.1.1 mask=255.255.255.0 dns=192.168.1.1
+[   15.773527] arp: request -> gateway
+[   15.804679] arp: REPLY gw_mac=d4:6a:91:xx:xx:xx
+[   15.810636] net: L2 OK -- gateway MAC cached
+[   15.829915] Launching kybernet...
+[   15.847590] kybernet: starting init
+[   15.852940] kybernet: 5 processes
+[   15.872048] kybernet: 16170568 free pages
+[   15.892486] kybernet: exec /bin/agnsh
+[   15.927500] syscall: stub 258 bytes of 2048
+agnoshi 1.9.11
+AI-native shell -- type a natural-language command, or 'exit' to quit.
+Built-ins: help, version, mode, history, clear, exit, reboot, poweroff, halt
+Files: cp mv rm ls mkdir rmdir touch echo wc find grep (kriya) - owl FILE (cat)   Run: run
+
+[ASSIST] > hid: first keyboard report dispatched via the endpoint registry
+help
+Built-ins:
+  help                                 show this help
+  version                              show version
+  mode                                 show current mode
+  mode auto|assist|human|strict        switch mode
+  history                              show last 20 commands
+  clear                                clear screen
+  exit, quit                           leave shell (saves history)
+  reboot, poweroff, halt               platform power control
+Files (external /bin tools — type the name to run):
+  cp mv rm ls mkdir rmdir touch echo wc find grep   kriya (/bin/<verb>)
+  owl FILE                             print a file (AGNOS's cat; -p = plain)
+Run:
+  run /abs/path                        run a program from disk
+  <name> [args]                        run /bin/<name> directly
+  cmd1 | cmd2                          two-stage pipeline
+  cmd > file                           redirect stdout to a file
+  prog &                               run in the background
+Or type a natural-language command.
+[ASSIST] > tlm
+proclist: first call from ring 3
+run: exit 95
+[ASSIST] > mlist\ 
+run: exit 95
+[ASSIST] > klug >1571run        1571. runm .txt
+[   78.363524] syscall: stub 258 bytes of 2048

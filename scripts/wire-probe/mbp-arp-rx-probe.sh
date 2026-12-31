@@ -57,8 +57,8 @@
 #
 # USAGE
 #   chmod +x mbp-arp-rx-probe.sh
-#   sudo ./mbp-arp-rx-probe.sh                 # default 120 s capture
-#   sudo ./mbp-arp-rx-probe.sh 180             # custom capture seconds
+#   sudo AGNOS_MAC=aa:bb:cc:dd:ee:ff ./mbp-arp-rx-probe.sh       # default 120 s capture
+#   sudo AGNOS_MAC=aa:bb:cc:dd:ee:ff ./mbp-arp-rx-probe.sh 180   # custom capture seconds
 #   ...then power on / reboot archaemenid into AGNOS while it runs. Ctrl-C to
 #   stop early; the pcap + listener log + verdict are still produced.
 #
@@ -77,10 +77,15 @@
 set -euo pipefail
 
 # ---- target constants (from the burn under test) ---------------------------
-AGNOS_MAC="b0:41:6f:xx:xx:xx"     # archaemenid r8169 EEPROM MAC
+AGNOS_MAC="${AGNOS_MAC:-}"        # the address of AGNOS's network card (its boot log prints it)
 AGNOS_IP="192.168.1.222"          # AGNOS static IP (net.cyr net_ip)
 LISTEN_PORT=80                    # AGNOS connects to <this MBP>:80 (main.cyr)
 DURATION="${1:-120}"             # capture seconds
+
+if [[ -z "$AGNOS_MAC" ]]; then
+  echo "Name the network card of the AGNOS machine:  sudo AGNOS_MAC=aa:bb:cc:dd:ee:ff $0 ${1:-}" >&2
+  exit 1
+fi
 
 # ---- must be root (tcpdump + arp -d + bind :80 need it) --------------------
 if [[ "$(id -u)" -ne 0 ]]; then

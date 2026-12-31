@@ -305,15 +305,17 @@ docs/private/
 
 # ═══════════════════════════════════════════════════════════════════════
 # 0.1.0 pre-merge — INTERNAL, not pushed to the public GPL repo.
-# Kept LOCAL + usable (you and the agent hit these every session); already-
-# committed ones need `git rm -r --cached <path>` to untrack. Manifest +
-# rationale: docs/development/planning/0-1-0-repo-cleanup.md.
+# Kept LOCAL + usable; already-committed ones need
+# `git rm -r --cached <path>` to untrack.
 # ═══════════════════════════════════════════════════════════════════════
-# Agent scaffolding (the full 85-file memory tree lives in ~/.claude — never here)
-/CLAUDE.md
+# Agent scaffolding. CLAUDE.md is tracked since 2026-12-30: keep private details out of it.
 /.claude/
-# Dev tracking + iron bring-up (state, roadmap, iron logs, planning, retro, vision, issues, prior-art …)
-/docs/development/
+# docs/development is tracked since 2026-12-30, but for one folder. What names people or money, shows the home
+# network, or identifies a device goes in there: hardware photos, network captures, raw working data, private plans.
+/docs/development/ignore/
+# Raw register experiments of 2026-07-24. Part of them belongs to root, and their sealed keys cannot be read.
+/docs/development/prior-art/l1-20*/
+/docs/development/prior-art/l1-bisect-*/
 /docs/doc-health.md
 /iron-nuc-zen-photos/
 # mirshi-fanout = the LIVE container path: agnos userland run NATIVELY on the

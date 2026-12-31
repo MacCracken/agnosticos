@@ -64,7 +64,7 @@ fn hex_nibble(c): i64 {
 }
 
 # Read MAC from /sys/class/net/<iface>/address.
-# File content shape: "b0:41:6f:xx:xx:xx\n" (18 bytes).
+# File content shape: "aa:bb:cc:dd:ee:ff\n" (18 bytes).
 fn read_mac(iface, out_mac): i64 {
     var path[128];
     var prefix = "/sys/class/net/";

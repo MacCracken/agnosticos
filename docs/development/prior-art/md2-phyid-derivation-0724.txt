@@ -1,0 +1,13 @@
+Transmitter routing derivation (object-info data table):
+  Object_Header @0xD46E rev 1.4
+    path conn=0x3113(id0x13) enc=0x211E(enum1 id0x1E) devtag=0x0008
+    path conn=0x0077(id0x77) enc=0x0000(enum0 id0x00) devtag=0x0000
+    path conn=0x2120(id0x20) enc=0x00C1(enum0 id0xC1) devtag=0x3213
+    path conn=0x0000(id0x00) enc=0x0000(enum0 id0x00) devtag=0x00A4
+    path conn=0x00CF(id0xCF) enc=0x0200(enum2 id0x00) devtag=0x0000
+    path conn=0x0000(id0x00) enc=0x0000(enum0 id0x00) devtag=0x0001
+    HDMI path: connector 0x3113, internal encoder enum_id=1
+    phyid (best-effort = enc_enum-1) = 0  [TODO confirm on iron]
+    digfe_sel = 0x02 (DIG1 front-end, bit1) per 'live encoder is DIG1'
+    connobj_id = 0x13 (HDMI_TYPE_A)
+  => using phyid=0, digfe_sel=0x02, connobj_id=0x13

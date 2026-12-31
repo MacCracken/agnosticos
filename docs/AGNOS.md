@@ -316,7 +316,7 @@ See [Philosophy](philosophy.md) for the full exploration.
 |--------|-------|
 | Shared crates | 80+ (most at v1.0+ stable) — registry: v1.0+ [libraries](applications/libs/README.md) and [binaries & tools](applications/binaries.md) |
 | Standalone repos | 130+ |
-| Cyrius repos | 155, ported or written in Cyrius from the start; 28 are still in Rust, two of them being ported ([port inventory](development/planning/software-port-path.md)) |
+| Cyrius repos | 166, ported or written in Cyrius from the start; 25 are still in Rust, one of them being ported ([port inventory](development/planning/software-port-path.md)) |
 | Recipes | `.cyml` recipes in zugot + community recipes in bazaar — live counts in each repo's README |
 | Consumer applications | 19+ |
 | Compiler | cycc (Cyrius 6.8.7, self-hosting, 29KB seed). v6.8.x, the RISC-V minor, is the active one; the cybs / cycc rename ceremony was the v6.0.0 cycle open, 2026-05-19 |

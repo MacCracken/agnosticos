@@ -1,0 +1,54 @@
+# GOP-lit DVI pipe DCN dump (read-only) — 2026-07-20 11:01:34
+# device 0000:04:00.0 driver=(none)  fb0 mode=800,600
+# ⚠ if mode != 2560x1440, timing + PHY-lane-rate reads are resolution-confounded;
+#   trust the CATEGORICAL reads (DIG_MODE, audio-block, DTO source, PHY read-safety).
+# diff target: prior-art/dcn-audio-known-good-full-0716.txt (amdgpu HDMI playing)
+
+=== GROUP A — known-safe (agnos reads this class) ===
+OTG0_OTG_CONTROL           base2 abs=0x05001 0x80011301
+OTG0_OTG_STATUS            base2 abs=0x05009 0x00020002
+OTG0_STATUS_FRAME_COUNT    base2 abs=0x0500c 0x000088c0
+DIG0_DIG_FE_CNTL           base2 abs=0x05528 0x00000000
+    SYMCLK_FE_ON=0 TMDS_PIXEL_ENCODING=0
+DIG1_DIG_FE_CNTL           base2 abs=0x05628 0x01000000
+    SYMCLK_FE_ON=1 TMDS_PIXEL_ENCODING=0
+DIG0_DIG_BE_CNTL           base2 abs=0x0556f 0x00010000
+    DIG_MODE=1 (DP)  FE_SOURCE_SELECT=0x0
+DIG1_DIG_BE_CNTL           base2 abs=0x0566f 0x10020200
+    DIG_MODE=2 (DVI)  FE_SOURCE_SELECT=0x2
+DIG0_DIG_BE_EN_CNTL        base2 abs=0x05570 0x00000100
+    DIG_ENABLE=0 SYMCLK_BE_ON=1
+DIG1_DIG_BE_EN_CNTL        base2 abs=0x05670 0x00000101
+    DIG_ENABLE=1 SYMCLK_BE_ON=1
+DIG0_DIG_LANE_ENABLE       base2 abs=0x055a1 0x00000000
+DIG1_DIG_LANE_ENABLE       base2 abs=0x056a1 0x0000010f
+DIG1_HDMI_CONTROL          base2 abs=0x05531 0x00010011
+DCCG_AUDIO_DTO_SOURCE      base1 abs=0x0016b 0x00000030
+DCCG_AUDIO_DTO0_PHASE      base1 abs=0x0016c 0x00000000
+DCCG_AUDIO_DTO0_MODULE     base1 abs=0x0016d 0x00000001
+
+=== GROUP B — new, high-value (pll/clock source) ===
+OTG0_PIXEL_RATE_CNTL       base1 abs=0x00140 0x00000000
+OTG0_DP_DTO0_PHASE         base1 abs=0x00141 0x00000000
+OTG0_DP_DTO0_MODULO        base1 abs=0x00142 0x23b21b78
+DCHUBBUB_ARB_DRAM_CNTL     base2 abs=0x039c8 0x00000002
+
+=== VERDICT (categorical, resolution-independent) ===
+DIG0: DIG_MODE=1 (DP) FE_SOURCE_SELECT=0x0 DIG_ENABLE=0  -> off
+DIG1: DIG_MODE=2 (DVI) FE_SOURCE_SELECT=0x2 DIG_ENABLE=1  -> LIVE
+# The DIG that is LIVE with DIG_MODE!=0 names the phyid the ATOM tables must target.
+
+=== GROUP C — ⚠ FIRST-TOUCH, may HANG. Everything above is already on disk. ===
+=== GROUP C — PHY / RDPCS (first agnos-side touch of 0x5Dxx) ===
+UNIPHYA_LINK_CNTL          base2 abs=0x05d2d 0x01000100
+UNIPHYA_CHANNEL_XBAR       base2 abs=0x05d2e 0x03020100
+RDPCSTX0_RDPCSTX_CNTL      base2 abs=0x05df0 0x00d00000
+RDPCSTX0_PHY_CNTL0         base2 abs=0x05e00 0x30300204
+RDPCSTX0_PHY_CNTL6         base2 abs=0x05e06 0x001d3333
+UNIPHYB_LINK_CNTL          base2 abs=0x05d2f 0x00000100
+UNIPHYB_CHANNEL_XBAR       base2 abs=0x05d30 0x11000302
+RDPCSTX1_RDPCSTX_CNTL      base2 abs=0x05ec8 0x00d1f000
+RDPCSTX1_PHY_CNTL0         base2 abs=0x05ed8 0x30300304
+RDPCSTX1_PHY_CNTL6         base2 abs=0x05ede 0x001d4444
+
+# GROUP C completed without hanging -> the 0x5Dxx domain is read-safe for agnos.

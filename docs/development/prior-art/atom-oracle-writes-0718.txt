@@ -1,0 +1,29 @@
+# ATOM interpreter oracle write sequences (atom-interp.py dry-run, reads=0)
+# Diff agnos's ATOM_TRACE (BURN_HDMI_ATOM) against these. Live reads may branch
+# differently, but the direct-value writes to UNIPHYA(0x55xx)/RDPCS-DPCS(0x5Dxx-0x5Exx) should match.
+
+## DIGxEncoderControl #4 STREAM_SETUP(HDMI, DIG1) — 5 writes
+w=569A v=00000000
+w=562B v=0000001F
+w=5628 v=00000000
+w=5628 v=00000400
+w=5628 v=00000000
+
+## DIG1TransmitterControl #76 ENABLE(HDMI, phyid=0) — 17 writes
+w=556F v=00000200
+w=556F v=00020000
+w=5D2E v=01000302
+w=5D2D v=00000000
+w=5E03 v=01010101
+w=5E03 v=00000000
+w=5E0F v=0000403A
+w=5E10 v=0000403A
+w=5E11 v=0000403A
+w=5E12 v=0000403A
+w=5570 v=00000001
+w=55A1 v=0000010F
+w=5D2E v=10000000
+w=5DF0 v=0000F000
+w=5DF0 v=00010000
+w=5DE9 v=00010000
+w=5E03 v=08080808

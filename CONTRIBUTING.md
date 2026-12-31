@@ -358,7 +358,7 @@ This is the **genesis repo**. Per-repo doc conventions (where to put API docs, u
 | ADRs | `docs/adr/` |
 | Articles | `docs/articles/` |
 | Doc health ledger | `docs/doc-health.md` (audits the whole `docs/` tree + root files) |
-| Developer docs | `docs/development/` (state.md, roadmap.md, sprint-history.md, planning/, first-party/, guides/, infrastructure/, os/, vision/) |
+| Developer docs | `docs/development/` (state.md, roadmap.md, sprint-history.md, planning/, first-party/, guides/, infrastructure/, os/) |
 | Application/lib pointers | `docs/applications/`, `docs/applications/libs/` (per-subsystem pointer docs; live docs in each subsystem's own repo) |
 | Security policy | `docs/security/`, root `SECURITY.md` |
 | Installation | `docs/installation/` |
