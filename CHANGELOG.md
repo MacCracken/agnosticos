@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — icons (2027-01-01)
+
+- **Folders, files and programs have icons.** In **crab 0.15.0** a folder, a link and a file by what it is (text, source, font, picture, sound, video, archive, program) stand before each name of a list, large in the gallery, and in the sidebar with a home and disks; and the button that opens its menu is the crab. On the desktop (**aethersafha 0.22.0**) each program has its icon in the launcher and in the list of windows, and quit, restart and power off have theirs. A package brings its own as an SVG that `Icon=` in its `.desktop` file names; a program of AGNOS that brings none gets one from the set.
+- **AGNOS reads SVG:** **rekhachitra 0.1.1** is new, and draws it smooth at any size, in the theme's colour where asked. On 438 files it is closer to Chromium than librsvg is. The set of 36 icons is in its `icons/` until there are so many that they need a repository of their own. voyager is to draw the SVG of web pages with it at 0.3.0.
+- **AGNOS reads and writes icon files:** **chitra 1.6.0** decodes ICO and CUR, **selah 1.2.0** writes ICO, and crab shows a thumbnail of both. The mark of AGNOS as `docs/brand/agnos-icon.ico`, for the website, is the first one written that way.
+- **dhancha 0.17.0:** a tree can have a picture before each name.
+- In QEMU, on Linux and on agnos 1.59.2. No graphics card has drawn an icon yet, and nothing of it ran on hardware. ⚠ The SVG reader makes programs larger: crab from 672 to 920 KB and the desktop from 3.3 to 3.7 MB on AGNOS.
+
+### Changed — a new pointer on the desktop (2027-01-01)
+
+- **The mouse pointer is drawn anew** (aethersafha 0.21.0): smooth edges, in the colours of the theme, and a double arrow over a window's edge that says which way it can be dragged. There are two arrows to choose from, the second drawn after the mark of AGNOS: `pointer = "arrow"` or `"mark"` in the desktop's settings (vinyasa 0.2.0), or a click in **settle 0.2.0**. ⚠ An older desktop calls that line wrong, so the two go together.
+- **The desktop no longer stops for a moment each time a gauge moves.** Drawing the mark in the corner of the panel took 76 ms, about once a second, and takes less than one now.
+- In QEMU, on Linux and on agnos 1.59.2. No graphics card has drawn the pointer yet.
+
+### Changed — the desktop (2026-12-31)
+
+- **A window goes when its program ends** (aethersafha 0.19.9). One that breaks stays, marked, with a notice that says how it ended, and a ninth program in one session starts.
+- **The Super key does what Ctrl does, and a tap of it opens the launcher** (aethersafha 0.20.0, bhumi 1.5.3). On AGNOS it needs agnos 1.59.2.
+- **A program that asks gets the keys with Ctrl, a title and a pointer of its own** (setu 0.13.0, cylander 0.4.0). The name that the desktop gives a program stands in front of its title and is never cut for it.
+- **puka 0.8.0:** keys with Ctrl reach the program in it, and on AGNOS Ctrl+U and Ctrl+W edit the line. ⛔ 0.7.5 and 0.7.6 hang for good when a window is made lower with the cursor near its end. Ctrl+C, D, Z and L still do nothing on AGNOS: the kernel has no signal from a key and no end of input.
+- **voyager 0.0.2** has the page's title and a hand over links there, and Ctrl+L and Ctrl+R. **thoth 0.63.5** leaves without a last frame.
+- **crab 0.14.1, abacus 1.2.1, settle 0.1.1, jalwa 1.6.3 and cyrius-doom 0.37.5** are on the same libraries: on AGNOS their windows keep their content while they are resized, and abacus has a text cursor over its line.
+- All of it ran in QEMU, on Linux and on **agnos 1.59.2**, which was released the same day, and nothing on hardware.
+
+### Added — a web browser (2026-12-31)
+
+- **Voyager is begun:** a browser with an engine of its own, HTML, CSS, layout and painting in Cyrius. Version 0.0.1 reads pages (Wikipedia, Hacker News, GitHub) on Linux and on agnos 1.59.1 in QEMU, where the
+  desktop's launcher opens it. Released the day it was begun. No scripts, forms, SVG or grid yet, and not on hardware. It was planned as *Navigator*; the registry has its row, the planning roadmap a section, and `docs/applications/voyager.md` is new.
+- **What it found on the way.** No program over the stdlib or sandhi finds a host by its name on AGNOS: both ask over a UDP socket that AGNOS does not have, and look for the nameserver in a file where AGNOS has it in the kernel. Filed in cyrius and sandhi, with two more for sandhi: where a redirect ended, and TLS 1.2 with the reason for a failure. The whole list is `docs/development/needs.md` in voyager.
+- **Its roadmap goes from 0.1.0 to 1.0.0.** 0.1.0 is the move to cyrius 6.8.9 when that is released, with those gaps repaired.
+- The port count is 167 Cyrius projects.
+
 ### Changed — the development docs are public again (2026-12-30)
 
 - **`docs/development/` and `CLAUDE.md` are tracked,** as they were until July. One folder in it stays private, `docs/development/ignore/`: photos and network captures from the hardware, raw working data, and plans that name people or money.

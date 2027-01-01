@@ -217,6 +217,10 @@
 | **2026-12-27 → 2026-12-30** | **What a game is made of** — katachi (models written as programs), hada (textures), ayatsuri (bones and movement) and tawami (cloth, soft solids, sand and snow) begin, and with them kiran's port to Cyrius (2026-12-29, 33 of 44 phases by the 30th; not released) | each repo's `CHANGELOG.md`, `kiran/docs/development/state.md` |
 | **2026-12-28 → 2026-12-30** | **The desktop gets one look** — aethersafha 0.19.x with cylander, takhti, vinyasa and settle: a panel with windows, a clock and gauges, settings, and themes that a program and its desktop share. In QEMU, not on iron | `aethersafha/CHANGELOG.md` |
 | **2026-12-30** | **drishti decodes VP9** (0.11.3), after VP8, H.265 and H.264: every one against the published streams, bit for bit | `drishti/CHANGELOG.md` |
+| **2026-12-31** | **AGNOS reads the web** — voyager, a browser with an engine of its own, begins: on agnos 1.59.1 in QEMU it opens from the desktop's launcher, and Wikipedia's page on Voyager 1 comes over TLS in 0.7 s. On the way it finds that no program over the stdlib or sandhi finds a host by its name there | `voyager/CHANGELOG.md` |
+| **2026-12-31** | **The desktop listens to its programs** — aethersafha 0.20.0 with setu 0.13.0, cylander 0.4.1 and puka 0.8.0: a window goes when its program ends, Super works like Ctrl, and a program can have a title, a pointer of its own and the keys with Ctrl. In QEMU, not on iron | `aethersafha/CHANGELOG.md` |
+| **2027-01-01** | **A new pointer** — aethersafha 0.21.0 with vinyasa 0.2.0 and settle 0.2.0: smooth, in the theme's colours, with a choice of two arrows and a shape of its own over an edge that can be dragged. In QEMU, not on iron | `aethersafha/CHANGELOG.md` |
+| **2027-01-01** | **Icons** — crab 0.15.0 and aethersafha 0.22.0: folders, files and programs have a picture of their own. rekhachitra 0.1.1 reads SVG, which nothing in AGNOS did, and chitra 1.6.0 and selah 1.2.0 read and write icon files. In QEMU, not on iron | `crab/CHANGELOG.md`, `aethersafha/CHANGELOG.md` |
 
 ### Pace
 
@@ -234,4 +238,4 @@
 
 ---
 
-*All timestamps from `git log` or canonical CHANGELOG/state.md sources. No estimates, no approximations. Last updated 2026-12-27.*
+*All timestamps from `git log` or canonical CHANGELOG/state.md sources. No estimates, no approximations. Last updated 2027-01-01.*

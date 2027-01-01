@@ -35,6 +35,7 @@ Desktop, CLI, and service applications built on the AGNOS stack.
 | [Sutra](sutra.md) | Infrastructure orchestrator | Released | |
 | [Tazama](tazama.md) | Video editor | Released | |
 | [Vidhana](vidhana.md) | System settings | Released | |
+| [Voyager](voyager.md) | Web browser | In development | Cyrius, begun 2026-12-31; an engine of its own; reads pages, no scripts yet |
 
 ## Binaries & Tools (v1.0+)
 

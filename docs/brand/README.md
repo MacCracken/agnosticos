@@ -18,7 +18,7 @@ All SVGs are pure paths — the lettering is outlined, so nothing depends on fon
 | Mark alone, for dark backgrounds | `agnos-mark-dark.svg` | `agnos-mark-dark.png` (1024²) |
 | Mark alone, for light backgrounds | `agnos-mark-light.svg` | `agnos-mark-light.png` (1024²) |
 | Mark, one colour (stamps, embossing, etching) | `agnos-mark-mono.svg` | — |
-| App / favicon tile | `agnos-icon.svg` | `agnos-icon-{1024,512,256,64,32,16}.png` |
+| App / favicon tile | `agnos-icon.svg` | `agnos-icon-{1024,512,256,64,32,16}.png`, and `agnos-icon.ico` with 16, 32, 64 and 256 in one file, for a web site's `favicon.ico` and for Windows |
 
 Everything except the banner and the icon tile has a transparent background.
 
@@ -42,3 +42,12 @@ The disk is the only colour; keep it to the disk. For a single-colour reproducti
 ## Type
 
 The wordmark is set in **Cinzel** (Natanael Gama) and the tagline in **JetBrains Mono** (JetBrains), both under the SIL Open Font License. The A is custom-drawn to match Cinzel's weights and serifs.
+
+## The .ico file
+
+It is made of the PNG files by selah's example program, and is made again when they change:
+
+```sh
+cyrius build docs/examples/png_to_ico.cyr build/png_to_ico      # in a checkout of selah
+build/png_to_ico agnos-icon.ico agnos-icon-16.png agnos-icon-32.png agnos-icon-64.png agnos-icon-256.png
+```

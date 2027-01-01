@@ -13,19 +13,21 @@
 - **Do not port-plan from `ls ~/Repos`** — it undercounts by ~half the port surface (e.g. the entire bhava affect/simulation family is GitHub-only).
 - **How a port is done** (since the 2026-11 science wave): [`port-method.md`](port-method.md) — the steps, the files each port carries, and the repos to copy them from. Receipts for the wave: [Port Ledger Volume 4](../../articles/port-ledger-volume-4.md).
 
-**Counts (2026-12-30):** the GitHub listing (232 repos; eight are new since 2026-12-24, all of them Cyrius), plus `gpumm`, local only →
-- **166 Cyrius (done)**, and **1 in progress**: kiran.
+**Counts (2026-12-31):** the GitHub listing of 2026-12-30 (232 repos; eight are new since 2026-12-24, all of them Cyrius) and voyager, which is new since, plus `gpumm`, local only →
+- **167 Cyrius (done)**, and **1 in progress**: kiran.
 - **24 Rust**: 6 local clones (aethersafta, salai, seema, shruti, tanur, tarang) and 18 GitHub-only. `keystory` (created 2026-09-11) is not tiered yet.
 - **8 unported `cyrius-*` games** (separate lane, tracked in [`shared-crates.md`](shared-crates.md)).
 - **34 others**: websites, learning repos and forks, SecureYeoman, meta (agnosticos, zugot, dotfiles, cyrius-plugins), and three AGNOS repos GitHub reports with no language (jnana, leela, nyaya; treated as port targets by the heuristic above).
 
-2026-12-27, for comparison: 156 Cyrius (plus muharrir in progress) · 26 Rust. 2026-12-24: 155 Cyrius · 28 Rust. 2026-12-21: 147 Cyrius · 35 Rust (15 local, 20 GitHub-only). 2026-12-10: 142 Cyrius (plus bhava in progress) · 39 Rust (13 local, 26 GitHub-only). 2026-11-10: 128 Cyrius (plus kimiya in progress) · 53 Rust (13 local, 40 GitHub-only). Snapshot 2026-07-05: 200 repos → 91 Cyrius · ~71 Rust targets · 9 games · ~29 excluded.
+2026-12-30, for comparison: 166 Cyrius. 2026-12-27: 156 Cyrius (plus muharrir in progress) · 26 Rust. 2026-12-24: 155 Cyrius · 28 Rust. 2026-12-21: 147 Cyrius · 35 Rust (15 local, 20 GitHub-only). 2026-12-10: 142 Cyrius (plus bhava in progress) · 39 Rust (13 local, 26 GitHub-only). 2026-11-10: 128 Cyrius (plus kimiya in progress) · 53 Rust (13 local, 40 GitHub-only). Snapshot 2026-07-05: 200 repos → 91 Cyrius · ~71 Rust targets · 9 games · ~29 excluded.
 
 ---
 
-## 1. DONE — Cyrius-native (166, `cyrius.cyml` present locally; re-derived 2026-12-30)
+## 1. DONE — Cyrius-native (167, `cyrius.cyml` present locally; re-derived 2026-12-30, voyager added 2026-12-31)
 
-abaco, abacus, aegis, aethersafha, agnodrm, agnos, agnosai, agnoshi, agnostic, agnostik, agnova, agora, ai-hwaccel, akshara, amuzesh, anuenue, anukulana, argonaut, ark, attn11, avatara, ayatsuri, badal, bannermanor, bayan, bazaar, bhava, bhumi, bijli, bodh, bote, brahmanda, bsp, chakshu, chitra, cmdit, commandress, crab, cyim, cyim-lsp, cylander, cyrius, cyrius-bb, cyrius-doom, cyrius-mine-cart, cyrius-polyomino, cyrius-yeomans-descent, daimon, darshana, darshini, dhancha, dhvani, dig, dravya, drishti, encom-hits, falak, ganita, garjan, ghurni, gnoboot, goonj, gpumm, hada, hadara, hapi, hisab, hisab-mimamsa, hoosh, iam, ifran, impetus, itihas, jalwa, jantu, jivanu, jyotish, kana, kashi, katachi, kavach, khanij, kii, kimiya, klug, kriya, kybernet, libro, mabda, majra, mastishk, mehman, mela, mihi, mirshi, mishran, mneme, muharrir, naad, nein, nidhi, niyama, nous, owl, patra, pavan, phylax, prajna, prakash, pramana, prani, pravash, puka, raasta, ranga, rasayan, rekha, rosnet, rupa, rupantara, sadish, sakshi, samay, samvada, sandhi, sangha, sankhya, sankoch, selah, setu, settle, shabda, shabdakosh, shakti, sharira, shravan, sigil, sit, soorat, stiva, svara, szal, t-ron, taar, takhti, takumi, tanmatra, tara, tarka, tawami, tentib, thoth, tula, tyche, ushma, vanaspati, vani, vansh, varna, vidya, vinyasa, vyakarana, whirl, yantra, yo, yukti
+abaco, abacus, aegis, aethersafha, agnodrm, agnos, agnosai, agnoshi, agnostic, agnostik, agnova, agora, ai-hwaccel, akshara, amuzesh, anuenue, anukulana, argonaut, ark, attn11, avatara, ayatsuri, badal, bannermanor, bayan, bazaar, bhava, bhumi, bijli, bodh, bote, brahmanda, bsp, chakshu, chitra, cmdit, commandress, crab, cyim, cyim-lsp, cylander, cyrius, cyrius-bb, cyrius-doom, cyrius-mine-cart, cyrius-polyomino, cyrius-yeomans-descent, daimon, darshana, darshini, dhancha, dhvani, dig, dravya, drishti, encom-hits, falak, ganita, garjan, ghurni, gnoboot, goonj, gpumm, hada, hadara, hapi, hisab, hisab-mimamsa, hoosh, iam, ifran, impetus, itihas, jalwa, jantu, jivanu, jyotish, kana, kashi, katachi, kavach, khanij, kii, kimiya, klug, kriya, kybernet, libro, mabda, majra, mastishk, mehman, mela, mihi, mirshi, mishran, mneme, muharrir, naad, nein, nidhi, niyama, nous, owl, patra, pavan, phylax, prajna, prakash, pramana, prani, pravash, puka, raasta, ranga, rasayan, rekha, rosnet, rupa, rupantara, sadish, sakshi, samay, samvada, sandhi, sangha, sankhya, sankoch, selah, setu, settle, shabda, shabdakosh, shakti, sharira, shravan, sigil, sit, soorat, stiva, svara, szal, t-ron, taar, takhti, takumi, tanmatra, tara, tarka, tawami, tentib, thoth, tula, tyche, ushma, vanaspati, vani, vansh, varna, vidya, vinyasa, voyager, vyakarana, whirl, yantra, yo, yukti
+
+**Added 2026-12-31 (1), Cyrius from birth:** voyager (the web browser).
 
 **Added 2026-12-30 (10):**
 - **Ported from Rust:** muharrir (0.24.1, 2026-12-27) · abacus (1.0.0, 2026-12-28).

@@ -60,6 +60,22 @@
 
 ---
 
+### Web Browser
+
+| Field | Value |
+|-------|-------|
+| Project | **voyager** — `~/Repos/voyager` (begun 2026-12-31; live version in [`shared-crates.md`](shared-crates.md)) |
+| Status | **In development** — reads pages, on Linux and on agnos in QEMU. No scripts, forms, SVG or grid yet |
+| Priority | 1 — needed for daily work |
+
+**Why first-party**: an engine of our own, and the program that shows what AGNOS still lacks for one. It found on its first day that no program over the stdlib or sandhi finds a host by its name on AGNOS.
+
+**Scope**: HTML, CSS, layout, painting, and later JavaScript in an engine of its own. Video and sound come through tarang, once that is ported. Milestones to 1.0.0: [its roadmap](https://github.com/MacCracken/voyager/blob/main/docs/development/roadmap.md).
+
+**Until then**: Firefox and seven others have recipes in zugot (`browser/`), for Linux.
+
+---
+
 ### Backup Manager
 
 | Field | Value |
