@@ -1,5 +1,7 @@
 # AGNOS Desktop Arc — pointer (was a 2026-08-07 session handoff)
 
+⏸ **Paused on 2027-01-01** (operator), after aethersafha 0.22.1. Nothing is half done. Its roadmap says under "Paused" where it goes on: with the burn.
+
 The desktop arc lives in aethersafha:
 
 - state → [`docs/development/state.md`](https://github.com/MacCracken/aethersafha/blob/main/docs/development/state.md)

@@ -33,8 +33,8 @@ and its tree is clean.
 - **Not checked by anyone yet:** the 12,368 new words have not been heard ("She heard nothing and closed her eyes"
   is a good test), and nothing from this stretch has run on AGNOS hardware. That is what the
   [hardware review](#the-hardware-review-wanted-by-the-maintainer) below is for.
-- **Cyrius pins stay on 6.7.24 for now,** probably until the patch that closes the 6.8 line, and not before the
-  hardware review below; then every project moves in one sweep (the maintainer, 2026-12-30; no rush). When they move, `cyrius build` takes dead code out by default (6.8.6), and the fault that made 6.7.24 refuse jalwa with
+- **Cyrius pins stay on 6.7.24 until 6.8.9 is released;** then every project probably moves in one sweep, so that what it turns
+  up is repaired before 6.8.x closes, because 6.9 will take little repair work (the maintainer, 2027-01-01). When they move, `cyrius build` takes dead code out by default (6.8.6), and the fault that made 6.7.24 refuse jalwa with
   `CYRIUS_DCE=1` is repaired (6.8.1). So don't work around either one now. jalwa gains most: 6.8 MB of its
   9.4 MB AGNOS program is dead code.
 - **How releases went:** the maintainer pre-approved them for this arc once CI is green. API breaks and changes that

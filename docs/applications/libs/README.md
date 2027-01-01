@@ -41,7 +41,7 @@
 | szal | 2.4.1 | Workflow engine — step/flow/DAG + branching/retry/rollback. **Cyrius-native (2.0.0 = Rust → Cyrius port graduation)** |
 | t-ron | 2.2.6 | MCP security |
 | tula | 1.13.1 | **Sovereign ML weight-file format** (तुला — *balance/scale*) — safetensors/GGUF analog with a **sigil-signed header** they lack: 64B header + typed manifest (f64/int8/ternary/nf4) + 8B-aligned payload; builder/reader + heap & zero-copy-mmap read + Ed25519 sign/verify. Format v1 FROZEN (105 assertions + 2M-iter fuzz + security audit). M0 of the Type-3 chain. Consumers declaring `[deps.tula]` (2026-09-27): anukūlana (import) and ifran (its signed `.tula` model store); attn11/tentib checkpoints and the murti load-seam are named as planned users in tula's own docs |
-| vidya | 3.0.4 | Programming reference |
+| vidya | 3.0.5 | Programming reference |
 | yantra | 1.3.6 | Sovereign UI automation (Cyrius library) — browser + mobile; `.tcyr` files include `lib/yantra.cyr` and drive Chromium / Firefox / WebKit / Android / iOS. `cyrius test` stays the runner (not a framework). 1.0.0 tagged 2026-06-16; catalogued here 2026-06-18 |
 | yukti | 2.5.4 | Device abstraction (USB, block, udev) |
 
@@ -86,16 +86,16 @@
 
 | Crate | Version | Domain |
 |-------|---------|--------|
-| dhvani | 2.12.7 | Audio engine |
+| dhvani | 2.12.10 | Audio engine |
 | garjan | 2.9.0 | Environmental sound |
 | ghurni | 2.8.1 | Mechanical sound |
 | goonj | 2.4.0 | Acoustics |
 | naad | 2.3.7 | Audio synthesis. ⚠ 2.3.7 renames `fit_polynomial` to `naad_fit_polynomial` |
-| nidhi | 2.3.1 | Sample playback |
+| nidhi | 2.3.2 | Sample playback |
 | prani | 2.4.0 | Creature vocals |
 | shabda | 3.6.0 | G2P conversion |
 | shabdakosh | 3.5.0 | Pronunciation dict |
-| shravan | 2.12.7 | Audio codecs |
+| shravan | 2.12.11 | Audio codecs |
 | svara | 3.15.0 | Vocal synthesis |
 | tarang | 1.0.0 | Media framework (containers, decode/encode) |
 | vani | 1.3.6 | Audio device I/O (वाणी — *voice/speech*) — direct ALSA ioctls: PCM playback + capture, format negotiation, pow-of-two ring buffer, XRUN recovery, mixer control. Library only, no CLI binary. Vendored into the Cyrius stdlib as `lib/vani.cyr`; the standalone repo continues for consumers needing newer surface than the folded snapshot. **1.0.0 tagged 2026-07-06; catalogued here 2026-08-05** (was 0.9.6 in the planning registry). Live consumers per vani's own README (2026-09-27): dhvani and jalwa declare `[deps.vani]`; cyrius-doom, mishran, cyrius-polyomino and cyrius-bb vendor the `core` shim (`vendor/vani-core.cyr`); shravan / naad / shruti / agnoshi are listed as planned, with no code calling vani yet. The agnos backend for the `audio_*` shim (the `snd_*` syscall band) has been in since 0.9.7 (2026-07-04, QEMU-validated) |

@@ -15,6 +15,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **dhancha 0.17.0:** a tree can have a picture before each name.
 - In QEMU, on Linux and on agnos 1.59.2. No graphics card has drawn an icon yet, and nothing of it ran on hardware. ⚠ The SVG reader makes programs larger: crab from 672 to 920 KB and the desktop from 3.3 to 3.7 MB on AGNOS.
 
+### Added — demiurge, pygmalion and nomi (2027-01-01)
+
+- **demiurge is begun:** the top-level runtime of the game engine, all its components together in one application: kiran, soorat and the rest, with salai as the GUI. It is a scaffold so far, and the registry has its row.
+- **pygmalion is begun too:** the 3D modelling, texturing, rendering and film studio, over katachi, hada, ayatsuri, tawami and soorat. demiurge makes the world, Pygmalion the figures in it. Also a scaffold.
+- **nomi,** the library for sculpting and CAD, is begun to support pygmalion.
+
+### Changed — the desktop arc is paused (2027-01-01)
+
+- **After aethersafha 0.22.1 and rekhachitra 0.1.2,** which bring the icons of demiurge and pygmalion. Everything that was begun is released. It goes on with the next hardware run, which most of what is open waits for; aethersafha's roadmap has the order.
+
+### Changed — the package recipes (2027-01-01)
+
+- **zugot's recipes are at the newest releases again:** 46 of them moved, the desktop's programs, the kernel and cyrius 6.8.8 among them. kiran and muharrir are Cyrius there too now. zugot's own CHANGELOG has the list.
+- **shravan 2.12.11 has the notices of the code it is ported from:** libopus, libFLAC, FFmpeg, mpg123 and others. They were missing, in the releases of what is built with it too. No code changed. **nidhi 2.3.2, dhvani 2.12.10 and jalwa 1.6.4** hold that code and ship the notices now.
+
+### Changed — when the projects move to cyrius 6.8 (2027-01-01)
+
+- **Once cyrius 6.8.9 is released,** probably, and all in one sweep. Until now it was to be at the end of 6.8 and after the next hardware run. So there is time to repair what the sweep turns up before 6.8.x closes; 6.9 will take little repair work.
+
 ### Changed — a new pointer on the desktop (2027-01-01)
 
 - **The mouse pointer is drawn anew** (aethersafha 0.21.0): smooth edges, in the colours of the theme, and a double arrow over a window's edge that says which way it can be dragged. There are two arrows to choose from, the second drawn after the mark of AGNOS: `pointer = "arrow"` or `"mark"` in the desktop's settings (vinyasa 0.2.0), or a click in **settle 0.2.0**. ⚠ An older desktop calls that line wrong, so the two go together.
